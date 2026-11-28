@@ -10,27 +10,27 @@
         
         /* Topo Limpo e Profissional */
         .tse-header { background: #081d38; color: #ffffff; padding: 18px 20px; border-bottom: 4px solid #f59e0b; box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
-        .tse-header-inner { max-width: 820px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .tse-header-inner { max-width: 860px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
         .tse-brand { display: flex; align-items: center; gap: 12px; }
         .tse-logo-icon { font-size: 28px; }
         .tse-title-sub { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: #fbbf24; font-weight: 700; }
         .tse-title-main { font-size: 22px; font-weight: 800; color: #ffffff; }
 
-        /* Abas dos Turnos no Topo */
-        .tabs-turno-container { display: flex; gap: 8px; align-items: center; }
-        .btn-tab-turno {
+        /* Abas dos Turnos */
+        .tabs-container { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .btn-tab {
             background: rgba(255, 255, 255, 0.12);
             color: #cbd5e1;
             border: 1px solid rgba(255, 255, 255, 0.25);
-            padding: 8px 18px;
+            padding: 8px 16px;
             border-radius: 20px;
             font-weight: 700;
             font-size: 13px;
             cursor: pointer;
             transition: all 0.2s ease;
         }
-        .btn-tab-turno:hover { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
-        .btn-tab-turno.active {
+        .btn-tab:hover { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
+        .btn-tab.active {
             background: #f59e0b;
             color: #081d38;
             border-color: #f59e0b;
@@ -38,9 +38,15 @@
             font-weight: 800;
         }
 
-        .container { max-width: 820px; margin: 24px auto 0; padding: 0 16px; }
+        .container { max-width: 860px; margin: 24px auto 0; padding: 0 16px; }
 
-        /* Barra de Status e Atualização */
+        /* Seletor de Cargos */
+        .cargos-bar { background: #ffffff; border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 10px rgba(0,0,0,0.03); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .cargos-label { font-size: 12px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        .btn-cargo { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 7px 15px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .btn-cargo.active { background: #0288d1; color: #ffffff; border-color: #0288d1; }
+
+        /* Barra de Status */
         .status-bar { background: #ffffff; border-radius: 14px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 16px; }
         .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 700; text-transform: uppercase; }
         .pulse-green { width: 10px; height: 10px; background-color: #10b981; border-radius: 50%; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); animation: pulse 1.6s infinite; }
@@ -115,13 +121,18 @@
                     <div class="tse-title-main" id="tituloEleicaoView">Eleições - Apuração Oficial</div>
                 </div>
             </div>
-            <div class="tabs-turno-container" id="tabsTurnoContainer">
-                <button class="btn-tab-turno active" onclick="selecionarTurnoView('1')">1º Turno</button>
+            <div class="tabs-container" id="tabsTurnoContainer">
+                <button class="btn-tab active" onclick="selecionarTurnoView('1')">1º Turno</button>
             </div>
         </div>
     </header>
 
     <div class="container">
+        <div class="cargos-bar" id="cargosBarContainer" style="display: none;">
+            <span class="cargos-label">Cargo:</span>
+            <div id="cargosBtns" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
+        </div>
+
         <div class="status-bar">
             <div id="statusPill" class="status-pill aberta-pill">
                 <span class="pulse-green"></span> EM APURAÇÃO
@@ -140,7 +151,7 @@
         <div id="candidatosContainer"></div>
 
         <div class="stats-container">
-            <div class="stats-title" id="statsTitle">Resumo da Votação - 1º Turno</div>
+            <div class="stats-title" id="statsTitle">Resumo da Votação</div>
             <div class="stats-grid">
                 <div class="stats-box">
                     <label>Eleitores Aptos</label>
@@ -166,69 +177,118 @@
         </div>
 
         <div class="chart-card">
-            <h3 id="chartTitle">Evolução dos Votos em Tempo Real (1º Turno)</h3>
+            <h3 id="chartTitle">Evolução dos Votos em Tempo Real</h3>
             <canvas id="graficoEvolucao" style="width: 100%; height: 220px;"></canvas>
         </div>
     </div>
 
     <script>
         let turnoSelecionadoView = null;
+        let cargoSelecionadoId = null;
 
         function selecionarTurnoView(turno) {
             turnoSelecionadoView = turno;
             carregarLocal();
         }
 
-        function renderizar(data) {
-            if (!data) return;
+        function selecionarCargoView(cargoId) {
+            cargoSelecionadoId = cargoId;
+            turnoSelecionadoView = null; // reseta para pegar o turno atual do cargo
+            carregarLocal();
+        }
+
+        function normalizarDados(raw) {
+            if (!raw) return null;
+
+            // Se for estrutura antiga com candidatos diretos, converte para array de cargos
+            if (raw.candidatos && !raw.cargos) {
+                return {
+                    tituloEleicao: raw.tituloEleicao || 'Eleições',
+                    status: raw.status || 'ABERTA',
+                    ultimaAtualizacao: raw.ultimaAtualizacao || '',
+                    cargos: [{
+                        id: 'cargo_unico',
+                        nome: 'Geral',
+                        turno: raw.turno || '1',
+                        totalEleitores: raw.totalEleitores || 0,
+                        brancos: raw.brancos || 0,
+                        nulos: raw.nulos || 0,
+                        candidatos: raw.candidatos || [],
+                        historico: raw.historico || [],
+                        dados1Turno: raw.dados1Turno || null,
+                        dados2Turno: raw.dados2Turno || null
+                    }]
+                };
+            }
+            return raw;
+        }
+
+        function renderizar(rawData) {
+            const data = normalizarDados(rawData);
+            if (!data || !data.cargos || data.cargos.length === 0) return;
 
             if (data.tituloEleicao) {
                 document.getElementById('tituloEleicaoView').innerText = data.tituloEleicao;
             }
             document.getElementById('lastUpdate').innerText = data.ultimaAtualizacao || '--';
 
-            // Verifica se a eleição já avançou para o 2º turno ou se tem dados de ambos os turnos
-            const temDoisTurnos = data.dados1Turno && (data.dados2Turno || data.turno === '2');
-            
-            if (!turnoSelecionadoView) {
-                turnoSelecionadoView = data.turno || '1';
+            // Seletor de Cargos
+            const cargosBar = document.getElementById('cargosBarContainer');
+            const cargosBtns = document.getElementById('cargosBtns');
+
+            if (data.cargos.length > 1) {
+                cargosBar.style.display = 'flex';
+                cargosBtns.innerHTML = data.cargos.map(c => `
+                    <button class="btn-cargo ${(cargoSelecionadoId === c.id || (!cargoSelecionadoId && data.cargos[0].id === c.id)) ? 'active' : ''}" 
+                            onclick="selecionarCargoView('${c.id}')">${c.nome}</button>
+                `).join('');
+            } else {
+                cargosBar.style.display = 'none';
             }
 
-            // Atualizar botões de abas no topo
+            // Seleciona o Cargo Ativo
+            const cargoAtivo = data.cargos.find(c => c.id === cargoSelecionadoId) || data.cargos[0];
+            cargoSelecionadoId = cargoAtivo.id;
+
+            const temDoisTurnos = cargoAtivo.dados1Turno && (cargoAtivo.dados2Turno || cargoAtivo.turno === '2');
+            if (!turnoSelecionadoView) {
+                turnoSelecionadoView = cargoAtivo.turno || '1';
+            }
+
+            // Abas de Turno
             const tabsBox = document.getElementById('tabsTurnoContainer');
-            if (temDoisTurnos || data.turno === '2') {
+            if (temDoisTurnos || cargoAtivo.turno === '2') {
                 tabsBox.innerHTML = `
-                    <button class="btn-tab-turno ${turnoSelecionadoView === '1' ? 'active' : ''}" onclick="selecionarTurnoView('1')">1º Turno</button>
-                    <button class="btn-tab-turno ${turnoSelecionadoView === '2' ? 'active' : ''}" onclick="selecionarTurnoView('2')">2º Turno</button>
+                    <button class="btn-tab ${turnoSelecionadoView === '1' ? 'active' : ''}" onclick="selecionarTurnoView('1')">1º Turno</button>
+                    <button class="btn-tab ${turnoSelecionadoView === '2' ? 'active' : ''}" onclick="selecionarTurnoView('2')">2º Turno</button>
                 `;
             } else {
-                tabsBox.innerHTML = `<button class="btn-tab-turno active">1º Turno</button>`;
+                tabsBox.innerHTML = `<button class="btn-tab active">1º Turno</button>`;
             }
 
-            // Seleciona o dataset correspondente ao turno clicado
-            let targetDataset = data;
+            let dataset = cargoAtivo;
             if (temDoisTurnos) {
-                targetDataset = (turnoSelecionadoView === '1') ? data.dados1Turno : (data.dados2Turno || data);
+                dataset = (turnoSelecionadoView === '1') ? (cargoAtivo.dados1Turno || cargoAtivo) : (cargoAtivo.dados2Turno || cargoAtivo);
             }
 
-            const votacaoAberta = (data.status === 'ABERTA') && (data.turno === turnoSelecionadoView);
+            const votacaoAberta = (data.status === 'ABERTA') && (cargoAtivo.turno === turnoSelecionadoView);
             const statusPill = document.getElementById('statusPill');
             
             if (votacaoAberta) {
                 statusPill.innerHTML = '<span class="pulse-green"></span> EM APURAÇÃO';
                 statusPill.className = 'status-pill aberta-pill';
             } else {
-                statusPill.innerHTML = '🔴 TURNO CONCLUÍDO / FECHADO';
+                statusPill.innerHTML = '🔴 VOTAÇÃO ENCERRADA';
                 statusPill.className = 'status-pill fechada-pill';
             }
 
-            document.getElementById('statsTitle').innerText = `Resumo da Votação - ${turnoSelecionadoView}º Turno`;
-            document.getElementById('chartTitle').innerText = `Evolução dos Votos (${turnoSelecionadoView}º Turno)`;
+            document.getElementById('statsTitle').innerText = `Resumo da Votação - ${cargoAtivo.nome} (${turnoSelecionadoView}º Turno)`;
+            document.getElementById('chartTitle').innerText = `Evolução dos Votos - ${cargoAtivo.nome} (${turnoSelecionadoView}º Turno)`;
 
-            const totalEleitores = targetDataset.totalEleitores || data.totalEleitores || 0;
-            const candidatos = (targetDataset.candidatos || []).slice();
-            const brancos = targetDataset.brancos || 0;
-            const nulos = targetDataset.nulos || 0;
+            const totalEleitores = dataset.totalEleitores || 0;
+            const candidatos = (dataset.candidatos || []).slice();
+            const brancos = dataset.brancos || 0;
+            const nulos = dataset.nulos || 0;
 
             const totalValidos = candidatos.reduce((sum, c) => sum + (c.votos || 0), 0);
             const totalGeral = totalValidos + brancos + nulos;
@@ -248,7 +308,7 @@
             const primeiroVotos = candidatos.length > 0 ? (candidatos[0].votos || 0) : 0;
             const alguemEleito1Turno = totalValidos > 0 && primeiroVotos > (totalValidos / 2);
 
-            atualizarProjecao(votacaoAberta, turnoSelecionadoView, candidatos, totalValidos, alguemEleito1Turno, data.turno);
+            atualizarProjecaoMatematica(votacaoAberta, turnoSelecionadoView, candidatos, totalValidos, totalEleitores, totalGeral, alguemEleito1Turno, cargoAtivo.turno, data.status);
 
             let html = '';
             candidatos.forEach((c, index) => {
@@ -256,7 +316,8 @@
                 const pctValidos = totalValidos > 0 ? ((votosCand / totalValidos) * 100).toFixed(2) : '0.00';
                 
                 let badgeStatus = '';
-                if (!votacaoAberta || data.turno !== turnoSelecionadoView) {
+                // SELO OFICIAL DE ELEITO SÓ APARECE QUANDO A VOTAÇÃO ESTIVER ENCERRADA
+                if (data.status === 'FECHADA' || cargoAtivo.turno !== turnoSelecionadoView) {
                     if (turnoSelecionadoView === '1') {
                         if (alguemEleito1Turno) {
                             badgeStatus = (index === 0) 
@@ -304,13 +365,13 @@
             });
 
             document.getElementById('candidatosContainer').innerHTML = html;
-            desenharGrafico(targetDataset.historico || []);
+            desenharGrafico(dataset.historico || []);
         }
 
-        function atualizarProjecao(aberta, turnoView, candidatos, totalValidos, alguemEleito1Turno, turnoAtualEleicao) {
+        function atualizarProjecaoMatematica(aberta, turnoView, candidatos, totalValidos, totalEleitores, totalGeral, alguemEleito1Turno, turnoAtualCargo, statusGlobal) {
             const el = document.getElementById('projecaoTexto');
             if (!candidatos || candidatos.length === 0 || totalValidos === 0) {
-                el.innerHTML = "Aguardando o lançamento dos primeiros votos neste turno para gerar análise.";
+                el.innerHTML = "Aguardando o lançamento dos primeiros votos para este cargo...";
                 return;
             }
 
@@ -319,28 +380,43 @@
             const diff = segundo ? (lider.votos - segundo.votos) : lider.votos;
             const pctLider = ((lider.votos / totalValidos) * 100).toFixed(2).replace('.', ',');
 
-            if (aberta && turnoView === turnoAtualEleicao) {
-                if (turnoView === '1') {
-                    const maioriaAbsoluta = Math.floor(totalValidos / 2) + 1;
-                    const falta1Turno = maioriaAbsoluta - lider.votos;
+            const votosRestantes = Math.max(0, totalEleitores - totalGeral);
 
-                    if (lider.votos >= maioriaAbsoluta) {
-                        el.innerHTML = `🏆 <strong>${lider.nome}</strong> atinge a maioria absoluta no 1º Turno com <strong>${lider.votos.toLocaleString('pt-BR')} votos (${pctLider}%)</strong>. Vantagem de <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong> sobre ${segundo ? segundo.nome : 'o 2º colocado'}.`;
+            // Verificação Matemática: O 2º pode ultrapassar o 1º?
+            const segundoPodeUltrapassar = segundo ? ((segundo.votos + votosRestantes) > lider.votos) : false;
+            const liderMatematicamenteDefinido = !segundoPodeUltrapassar && totalEleitores > 0;
+
+            // Verificação Matemática 1º Turno: Algum candidato pode atingir maioria absoluta?
+            const maioriaAbsoluta = Math.floor(totalValidos / 2) + 1;
+            const maxVotosPossiveisLider = lider.votos + votosRestantes;
+            const podeTerVencedor1Turno = maxVotosPossiveisLider >= maioriaAbsoluta;
+
+            if (aberta && turnoView === turnoAtualCargo) {
+                if (turnoView === '1') {
+                    if (liderMatematicamenteDefinido || lider.votos >= maioriaAbsoluta) {
+                        el.innerHTML = `🧮 <strong>ELEIÇÃO MATEMATICAMENTE DEFINIDA:</strong> <strong>${lider.nome}</strong> (${pctLider}%) não pode mais ser alcançado. Vantagem de <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong>. <em>(Selo oficial de ELEITO será exibido ao encerrar a votação)</em>.`;
+                    } else if (!podeTerVencedor1Turno && candidatos.length > 2) {
+                        el.innerHTML = `🔄 <strong>MATEMATICAMENTE CONFIRMADO 2º TURNO:</strong> Nenhum candidato pode atingir a maioria absoluta no 1º Turno. <strong>${lider.nome}</strong> lidera com <strong>${pctLider}%</strong> das intenções.`;
                     } else {
-                        el.innerHTML = `📈 <strong>${lider.nome}</strong> lidera o 1º Turno com <strong>${pctLider}%</strong> dos votos válidos (${diff.toLocaleString('pt-BR')} voto(s) à frente de ${segundo ? segundo.nome : 'demais'}). Faltam <strong>${falta1Turno.toLocaleString('pt-BR')} voto(s)</strong> para maioria absoluta.`;
+                        const falta1Turno = Math.max(0, maioriaAbsoluta - lider.votos);
+                        el.innerHTML = `📈 <strong>${lider.nome}</strong> lidera com <strong>${pctLider}%</strong> (${diff.toLocaleString('pt-BR')} voto(s) à frente de ${segundo ? segundo.nome : 'demais'}). Faltam <strong>${falta1Turno.toLocaleString('pt-BR')} voto(s)</strong> para a maioria absoluta. Restam <strong>${votosRestantes.toLocaleString('pt-BR')} eleitores</strong> a votar.`;
                     }
                 } else {
-                    el.innerHTML = `⚔️ Disputa ao vivo do 2º Turno: <strong>${lider.nome}</strong> lidera com <strong>${pctLider}%</strong> das intenções. Diferença atual de <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong> sobre <strong>${segundo ? segundo.nome : 'o adversário'}</strong>.`;
+                    if (liderMatematicamenteDefinido) {
+                        el.innerHTML = `🧮 <strong>2º TURNO MATEMATICAMENTE DEFINIDO:</strong> <strong>${lider.nome}</strong> (${pctLider}%) abriu vantagem irreversível de <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong> sobre <strong>${segundo ? segundo.nome : 'adversário'}</strong>.`;
+                    } else {
+                        el.innerHTML = `⚔️ Disputa do 2º Turno: <strong>${lider.nome}</strong> lidera com <strong>${pctLider}%</strong> das intenções. Vantagem de <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong>. Restam <strong>${votosRestantes.toLocaleString('pt-BR')} eleitores</strong>.`;
+                    }
                 }
             } else {
                 if (turnoView === '1') {
                     if (alguemEleito1Turno) {
                         el.innerHTML = `🥇 <strong>RESULTADO FINAL DO 1º TURNO:</strong> <strong>${lider.nome}</strong> foi eleito no 1º Turno com <strong>${pctLider}%</strong> dos votos válidos (${lider.votos.toLocaleString('pt-BR')} votos). Vantagem final de <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong>.`;
                     } else {
-                        el.innerHTML = `🔄 <strong>1º TURNO ENCERRADO:</strong> A eleição foi para o 2º Turno entre <strong>${lider.nome}</strong> e <strong>${segundo ? segundo.nome : '2º Colocado'}</strong>. Diferença final no 1º Turno: <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong>.`;
+                        el.innerHTML = `🔄 <strong>1º TURNO CONCLUÍDO:</strong> Votação direcionada para o 2º Turno entre <strong>${lider.nome}</strong> e <strong>${segundo ? segundo.nome : '2º Colocado'}</strong>. Diferença: <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong>.`;
                     }
                 } else {
-                    el.innerHTML = `🥇 <strong>RESULTADO FINAL DO 2º TURNO:</strong> <strong>${lider.nome}</strong> é o grande vencedor com <strong>${pctLider}%</strong> dos votos válidos (${lider.votos.toLocaleString('pt-BR')} votos). Vitória confirmada com diferença final de <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong>!`;
+                    el.innerHTML = `🥇 <strong>RESULTADO FINAL DO 2º TURNO:</strong> <strong>${lider.nome}</strong> é o vencedor oficial com <strong>${pctLider}%</strong> dos votos válidos (${lider.votos.toLocaleString('pt-BR')} votos). Vitória confirmada por <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong>!`;
                 }
             }
         }
@@ -359,7 +435,7 @@
                 ctx.fillStyle = '#64748b';
                 ctx.font = '14px Segoe UI, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Nenhum dado de apuração registrado para este turno.', canvas.width / 2, canvas.height / 2);
+                ctx.fillText('Nenhum dado de apuração registrado para este gráfico.', canvas.width / 2, canvas.height / 2);
                 return;
             }
 
