@@ -7,7 +7,7 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
         body { background-color: #f1f5f9; color: #0f172a; padding: 20px; }
-        .admin-card { max-width: 920px; margin: 0 auto; background: #ffffff; padding: 28px; border-radius: 18px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0; }
+        .admin-card { max-width: 960px; margin: 0 auto; background: #ffffff; padding: 28px; border-radius: 18px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0; }
         
         .header-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed #e2e8f0; padding-bottom: 14px; flex-wrap: wrap; gap: 10px; }
         h1 { font-size: 24px; color: #0f172a; font-weight: 800; }
@@ -27,7 +27,12 @@
 
         .badge-live-active { background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase; display: inline-block; }
 
-        /* Estilos da Área de Edição */
+        /* Abas de Cargos no Admin */
+        .cargos-tabs-admin { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; background: #e2e8f0; padding: 6px; border-radius: 12px; }
+        .btn-cargo-tab { flex: 1; min-width: 120px; padding: 10px; border: none; border-radius: 8px; font-weight: 700; font-size: 14px; background: transparent; color: #475569; cursor: pointer; text-align: center; }
+        .btn-cargo-tab.active { background: #ffffff; color: #0288d1; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .btn-add-cargo { background: #0288d1; color: white; padding: 10px 16px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 13px; }
+
         .control-btns { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
         button { flex: 1; min-width: 130px; padding: 12px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; transition: all 0.2s ease; }
         button:hover { opacity: 0.9; transform: translateY(-1px); }
@@ -37,42 +42,63 @@
         .btn-turno { background-color: #0288d1; color: white; width: 100%; margin-bottom: 16px; font-size: 14px; }
         .btn-add-cand { background-color: #d97706; color: white; margin-bottom: 20px; width: 100%; font-size: 15px; }
         .btn-remove { background-color: #ef4444; color: white; padding: 4px 10px; font-size: 12px; border-radius: 6px; }
-        .btn-save { background-color: #2563eb; color: white; width: 100%; margin-top: 20px; font-size: 16px; padding: 14px; }
+        .btn-save-master { background-color: #15803d; color: white; width: 100%; margin-top: 20px; font-size: 18px; padding: 16px; font-weight: 900; box-shadow: 0 4px 12px rgba(21, 128, 61, 0.3); }
         .btn-print { background-color: #475569; color: white; width: 100%; margin-top: 10px; font-size: 15px; padding: 12px; }
 
         .candidatos-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
             margin-bottom: 20px;
         }
 
         .cand-card-admin { 
-            background: #f8fafc; 
-            padding: 18px; 
-            border-radius: 14px; 
-            border: 1px solid #e2e8f0; 
+            background: #ffffff; 
+            padding: 20px; 
+            border-radius: 16px; 
+            border: 2px solid #e2e8f0; 
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+            gap: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
         }
         .cand-header-admin { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
-        .cand-header-admin h3 { font-size: 15px; color: #0f172a; font-weight: 700; }
+        .cand-header-admin h3 { font-size: 16px; color: #081d38; font-weight: 800; }
         
         .photo-center { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 4px 0; }
-        .preview-img-admin { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 3px solid #2563eb; background-color: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+        .preview-img-admin { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 3px solid #0288d1; background-color: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 30px; }
         .photo-status { font-size: 11px; font-weight: 600; color: #16a34a; }
 
-        label { display: block; margin-top: 6px; margin-bottom: 4px; font-size: 12px; color: #475569; font-weight: 700; text-transform: uppercase; }
-        input[type="number"], input[type="text"], input[type="file"] { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 14px; }
+        label { display: block; margin-top: 6px; margin-bottom: 4px; font-size: 12px; color: #475569; font-weight: 800; text-transform: uppercase; }
+        input[type="number"], input[type="text"], input[type="file"] { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 14px; }
         
-        .increment-box { background: #ffffff; border: 1px solid #cbd5e1; padding: 10px; border-radius: 8px; margin-top: 4px; }
-        .increment-row { display: flex; gap: 6px; margin-top: 4px; }
-        .btn-inc-add { background: #16a34a; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; white-space: nowrap; font-size: 13px; }
+        /* CAIXA DE ADICIONAR VOTOS AMPLIADA E DESTACADA */
+        .increment-box-large { 
+            background: #eff6ff; 
+            border: 2px solid #3b82f6; 
+            padding: 14px; 
+            border-radius: 12px; 
+            margin-top: 6px; 
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .increment-box-large label { color: #1d4ed8; font-size: 13px; margin: 0; font-weight: 900; }
+        .increment-row-large { display: flex; gap: 8px; }
+        .input-add-votos {
+            font-size: 18px !important;
+            font-weight: 800 !important;
+            padding: 12px !important;
+            border: 2px solid #3b82f6 !important;
+            text-align: center;
+            color: #1e3a8a !important;
+            background: #ffffff !important;
+        }
+        .btn-quick-add { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; font-weight: 800; border-radius: 6px; padding: 6px; cursor: pointer; font-size: 12px; flex: 1; }
+        .btn-inc-add-large { background: #16a34a; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 900; cursor: pointer; font-size: 14px; width: 100%; text-transform: uppercase; }
 
         .global-box { background: #f8fafc; padding: 18px; border-radius: 14px; border: 1px solid #e2e8f0; margin-bottom: 20px; }
-        .badge-turno-info { text-align: center; font-weight: bold; color: #92400e; background: #fef3c7; padding: 10px; border-radius: 10px; margin-bottom: 16px; font-size: 14px; border: 1px solid #fde68a; }
+        .badge-turno-info { text-align: center; font-weight: bold; color: #92400e; background: #fef3c7; padding: 12px; border-radius: 10px; margin-bottom: 16px; font-size: 15px; border: 1px solid #fde68a; }
 
         .chart-box-admin { background: #f8fafc; padding: 18px; border-radius: 14px; border: 1px solid #e2e8f0; margin-top: 20px; }
         .chart-box-admin h3 { font-size: 15px; color: #0f172a; margin-bottom: 12px; text-align: center; }
@@ -80,7 +106,7 @@
         @media print {
             body { background: white; padding: 0; }
             .admin-card { border: none; box-shadow: none; max-width: 100%; width: 100%; padding: 0; }
-            .control-btns, .btn-add-cand, .btn-save, .btn-print, .btn-turno, input[type="file"], .btn-remove, .increment-box, .btn-back { display: none !important; }
+            .control-btns, .btn-add-cand, .btn-save-master, .btn-print, .btn-turno, input[type="file"], .btn-remove, .increment-box-large, .btn-back, .cargos-tabs-admin, .btn-add-cargo { display: none !important; }
             input { border: none !important; background: transparent !important; font-weight: bold; font-size: 16px !important; }
             .cand-card-admin { border: 1px solid #cbd5e1 !important; page-break-inside: avoid; }
         }
@@ -107,40 +133,45 @@
             <div id="turnoInfo" class="badge-turno-info">Fase Atual: 1º TURNO</div>
             
             <div class="control-btns">
-                <button class="btn-open" onclick="setStatus('ABERTA')">Abrir Votação</button>
-                <button class="btn-close" onclick="setStatus('FECHADA')">Encerrar Votação</button>
+                <button class="btn-open" onclick="setStatus('ABERTA')">Abrir Votação Geral</button>
+                <button class="btn-close" onclick="setStatus('FECHADA')">Encerrar Votação Geral</button>
             </div>
 
-            <button type="button" class="btn-turno" onclick="alternarTurno()">🔄 Alternar / Avançar para 2º Turno (Salva 1º Turno)</button>
-            <button type="button" class="btn-add-cand" onclick="adicionarCandidato()">+ Adicionar Novo Candidato</button>
+            <!-- GERENCIADOR DE CARGOS -->
+            <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 15px; color: #081d38; font-weight: 800;">Cargos nesta Eleição:</h3>
+                <button class="btn-add-cargo" onclick="adicionarNovoCargo()">➕ Adicionar Cargo</button>
+            </div>
+            <div class="cargos-tabs-admin" id="cargosTabsAdmin"></div>
 
-            <form id="adminForm">
+            <button type="button" class="btn-turno" onclick="alternarTurnoCargoAtual()">🔄 Avançar para 2º Turno (Deste Cargo)</button>
+            <button type="button" class="btn-add-cand" onclick="adicionarCandidatoCargoAtual()">+ Adicionar Candidato para este Cargo</button>
+
+            <form id="adminForm" onsubmit="event.preventDefault();">
                 <div class="global-box">
-                    <h3>Configurações Globais desta Eleição</h3>
-                    <label>Título / Nome da Eleição:</label>
-                    <input type="text" id="tituloEleicao" placeholder="Ex: Eleição Grêmio Estudantil 2026">
+                    <h3>Configurações do Cargo Selecionado (<span id="nomeCargoDisplay"></span>)</h3>
                     
-                    <label>Total de Eleitores Aptos (Esperados):</label>
-                    <input type="number" id="totalEleitores" value="0" min="0">
+                    <label>Total de Eleitores Aptos para este Cargo:</label>
+                    <input type="number" id="totalEleitoresCargo" value="0" min="0">
                 </div>
 
-                <h3 style="margin-bottom: 10px; color: #0f172a;">Candidatos Cadastrados</h3>
+                <h3 style="margin-bottom: 12px; color: #0f172a;">Candidatos do Cargo</h3>
                 <div id="listaCandidatos" class="candidatos-grid"></div>
 
                 <div class="global-box">
-                    <h3>Votos Secundários</h3>
+                    <h3>Votos Secundários do Cargo</h3>
                     <label>Votos Brancos:</label>
-                    <input type="number" id="brancos" value="0" min="0">
+                    <input type="number" id="brancosCargo" value="0" min="0">
                     <label>Votos Nulos:</label>
-                    <input type="number" id="nulos" value="0" min="0">
+                    <input type="number" id="nulosCargo" value="0" min="0">
                 </div>
 
                 <div class="chart-box-admin">
-                    <h3>Evolução dos Votos (Boletim de Urna)</h3>
+                    <h3>Evolução dos Votos (Gráfico do Cargo)</h3>
                     <canvas id="graficoAdmin" style="width: 100%; height: 220px;"></canvas>
                 </div>
 
-                <button type="button" class="btn-save" onclick="salvarEleicaoAtual(true)">Atualizar Apuração (Lançar Votos)</button>
+                <button type="button" class="btn-save-master" onclick="salvarEMultipulicarVotos(true)">⚡ ATUALIZAR APURAÇÃO (LANÇAR VOTOS)</button>
                 <button type="button" class="btn-print" onclick="window.print()">📄 Imprimir Boletim de Apuração</button>
             </form>
         </div>
@@ -150,6 +181,7 @@
         let eleicoes = [];
         let eleicaoAtivaId = null;
         let eleicaoEditandoId = null;
+        let cargoAtivoId = null;
 
         function inicializar() {
             const salvas = localStorage.getItem('listaEleicoes');
@@ -164,23 +196,29 @@
                     id: 'eleicao_' + Date.now(),
                     tituloEleicao: 'Eleições - Apuração Oficial',
                     status: 'ABERTA',
-                    turno: '1',
-                    totalEleitores: 500,
                     ultimaAtualizacao: 'Inicializado',
-                    brancos: 0,
-                    nulos: 0,
-                    candidatos: [
-                        { id: 1, nome: 'Candidato A', foto: '', votos: 0 },
-                        { id: 2, nome: 'Candidato B', foto: '', votos: 0 }
-                    ],
-                    historico: []
+                    cargos: [
+                        {
+                            id: 'cargo_1',
+                            nome: 'Diretor',
+                            turno: '1',
+                            totalEleitores: 500,
+                            brancos: 0,
+                            nulos: 0,
+                            candidatos: [
+                                { id: 101, nome: 'Candidato A', foto: '', votos: 0 },
+                                { id: 102, nome: 'Candidato B', foto: '', votos: 0 }
+                            ],
+                            historico: []
+                        }
+                    ]
                 };
                 eleicoes = [padrao];
                 eleicaoAtivaId = padrao.id;
                 salvarListaNoStorage();
                 transmitirParaPúblico(padrao);
             } else {
-                eleicaoAtivaId = ativaId || (eleicoes[0] ? eleicoes[0].id : null);
+                eleicaoAtivaId = ativaId || (eleicoes ? eleicoes[0].id : null);
             }
 
             renderizarListaEleicoes();
@@ -207,10 +245,12 @@
                 const item = document.createElement('div');
                 item.className = 'eleicao-list-item';
                 
+                const totalCargos = e.cargos ? e.cargos.length : 1;
+
                 item.innerHTML = `
                     <div class="eleicao-info">
                         <h3>${e.tituloEleicao || 'Sem título'} ${isTransmitindo ? '<span class="badge-live-active">🟢 TRANSMITINDO AO VIVO</span>' : ''}</h3>
-                        <p>Status: <strong>${e.status}</strong> | Fase: <strong>${e.turno}º Turno</strong> | Eleitores: ${e.totalEleitores}</p>
+                        <p>Status: <strong>${e.status}</strong> | Cargos Cadastrados: <strong>${totalCargos}</strong></p>
                     </div>
                     <div class="eleicao-actions">
                         <button class="btn-action btn-live" onclick="definirComoAtiva('${e.id}')">${isTransmitindo ? '✓ Ao Vivo' : '🟢 Transmitir ao Vivo'}</button>
@@ -223,23 +263,29 @@
         }
 
         function criarNovaEleicao() {
-            const nome = prompt('Digite o Nome/Título da nova Eleição:', 'Eleição para Direção 2026');
+            const nome = prompt('Digite o Nome/Título da nova Eleição:', 'Eleição Grêmio 2026');
             if (!nome) return;
 
             const nova = {
                 id: 'eleicao_' + Date.now(),
                 tituloEleicao: nome,
                 status: 'ABERTA',
-                turno: '1',
-                totalEleitores: 100,
                 ultimaAtualizacao: 'Criada recentemente',
-                brancos: 0,
-                nulos: 0,
-                candidatos: [
-                    { id: Date.now() + 1, nome: 'Candidato 1', foto: '', votos: 0 },
-                    { id: Date.now() + 2, nome: 'Candidato 2', foto: '', votos: 0 }
-                ],
-                historico: []
+                cargos: [
+                    {
+                        id: 'cargo_' + Date.now(),
+                        nome: 'Cargo Principal',
+                        turno: '1',
+                        totalEleitores: 100,
+                        brancos: 0,
+                        nulos: 0,
+                        candidatos: [
+                            { id: Date.now() + 1, nome: 'Candidato 1', foto: '', votos: 0 },
+                            { id: Date.now() + 2, nome: 'Candidato 2', foto: '', votos: 0 }
+                        ],
+                        historico: []
+                    }
+                ]
             };
 
             eleicoes.push(nova);
@@ -268,41 +314,110 @@
             }
         }
 
+        function getEleicaoAtual() {
+            return eleicoes.find(e => e.id === eleicaoEditandoId);
+        }
+
+        function getCargoAtual() {
+            const eleicao = getEleicaoAtual();
+            if (!eleicao || !eleicao.cargos) return null;
+            return eleicao.cargos.find(c => c.id === cargoAtivoId) || eleicao.cargos[0];
+        }
+
         function abrirEdicao(id) {
             eleicaoEditandoId = id;
-            const eleicao = eleicoes.find(e => e.id === id);
+            const eleicao = getEleicaoAtual();
             if (!eleicao) return;
+
+            if (!eleicao.cargos || eleicao.cargos.length === 0) {
+                eleicao.cargos = [{
+                    id: 'cargo_1', nome: 'Geral', turno: '1', totalEleitores: 100, brancos: 0, nulos: 0, candidatos: [], historico: []
+                }];
+            }
+
+            cargoAtivoId = eleicao.cargos[0].id;
 
             document.getElementById('viewLista').style.display = 'none';
             document.getElementById('viewDetalhes').style.display = 'block';
             document.getElementById('detalhesTitulo').innerText = eleicao.tituloEleicao;
 
-            document.getElementById('tituloEleicao').value = eleicao.tituloEleicao;
-            document.getElementById('totalEleitores').value = eleicao.totalEleitores || 0;
-            document.getElementById('brancos').value = eleicao.brancos || 0;
-            document.getElementById('nulos').value = eleicao.nulos || 0;
+            renderizarAbasCargos();
+            carregarDadosCargoForm();
+        }
+
+        function renderizarAbasCargos() {
+            const eleicao = getEleicaoAtual();
+            const container = document.getElementById('cargosTabsAdmin');
+            container.innerHTML = '';
+
+            eleicao.cargos.forEach(c => {
+                const btn = document.createElement('button');
+                btn.className = `btn-cargo-tab ${c.id === cargoAtivoId ? 'active' : ''}`;
+                btn.innerText = c.nome;
+                btn.onclick = () => {
+                    sincronizarCampos();
+                    cargoAtivoId = c.id;
+                    renderizarAbasCargos();
+                    carregarDadosCargoForm();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function adicionarNovoCargo() {
+            const nome = prompt('Digite o nome do novo cargo:', 'Vice-Diretor');
+            if (!nome) return;
+
+            sincronizarCampos();
+            const eleicao = getEleicaoAtual();
+            const novoCargo = {
+                id: 'cargo_' + Date.now(),
+                nome: nome,
+                turno: '1',
+                totalEleitores: 100,
+                brancos: 0,
+                nulos: 0,
+                candidatos: [
+                    { id: Date.now() + 1, nome: 'Candidato A', foto: '', votos: 0 },
+                    { id: Date.now() + 2, nome: 'Candidato B', foto: '', votos: 0 }
+                ],
+                historico: []
+            };
+
+            eleicao.cargos.push(novoCargo);
+            cargoAtivoId = novoCargo.id;
+            renderizarAbasCargos();
+            carregarDadosCargoForm();
+        }
+
+        function carregarDadosCargoForm() {
+            const eleicao = getEleicaoAtual();
+            const cargo = getCargoAtual();
+            if (!cargo) return;
+
+            document.getElementById('nomeCargoDisplay').innerText = cargo.nome;
+            document.getElementById('turnoInfo').innerText = `Fase Atual: ${cargo.nome} - ${cargo.turno}º TURNO (${eleicao.status})`;
+            
+            document.getElementById('totalEleitoresCargo').value = cargo.totalEleitores || 0;
+            document.getElementById('brancosCargo').value = cargo.brancos || 0;
+            document.getElementById('nulosCargo').value = cargo.nulos || 0;
 
             renderizarFormularioCandidatos();
         }
 
         function voltarParaLista() {
-            salvarEleicaoAtual(false);
+            salvarEMultipulicarVotos(false);
             renderizarListaEleicoes();
         }
 
-        function getEleicaoAtual() {
-            return eleicoes.find(e => e.id === eleicaoEditandoId);
-        }
-
         function renderizarFormularioCandidatos() {
-            const eleicao = getEleicaoAtual();
-            if (!eleicao) return;
+            const cargo = getCargoAtual();
+            if (!cargo) return;
 
-            document.getElementById('turnoInfo').innerText = `Fase Atual: ${eleicao.turno}º TURNO (${eleicao.status})`;
             const container = document.getElementById('listaCandidatos');
             container.innerHTML = '';
 
-            eleicao.candidatos.forEach((cand, index) => {
+            cargo.candidatos.forEach((cand, index) => {
                 const box = document.createElement('div');
                 box.className = 'cand-card-admin';
                 const temFoto = cand.foto && cand.foto.length > 0;
@@ -310,7 +425,7 @@
                 box.innerHTML = `
                     <div class="cand-header-admin">
                         <h3>#${index + 1}</h3>
-                        ${eleicao.candidatos.length > 2 ? `<button type="button" class="btn-remove" onclick="removerCandidato(${index})">Excluir</button>` : ''}
+                        ${cargo.candidatos.length > 2 ? `<button type="button" class="btn-remove" onclick="removerCandidato(${index})">Excluir</button>` : ''}
                     </div>
                     
                     <div class="photo-center">
@@ -322,39 +437,52 @@
                         </span>
                     </div>
 
-                    <label>Nome:</label>
+                    <label>Nome do Candidato:</label>
                     <input type="text" id="nome-cand-${index}" value="${cand.nome}">
                     
                     <label>Foto (Arquivo):</label>
                     <input type="file" accept="image/*" onchange="carregarEComprimirFoto(event, ${index})">
 
-                    <label>Total de Votos acumulados:</label>
+                    <label>Total de Votos Acumulados:</label>
                     <input type="number" id="votos-cand-${index}" value="${cand.votos}" min="0">
 
-                    <div class="increment-box">
-                        <label style="margin:0; font-size:11px; color:#2563eb;">+ Adicionar Votos neste lançamento:</label>
-                        <div class="increment-row">
-                            <input type="number" id="add-votos-${index}" placeholder="+ Qtd" min="1">
-                            <button type="button" class="btn-inc-add" onclick="processarSomarVotos()">+ Somar Todos</button>
+                    <!-- CAIXA DE ADICIONAR VOTOS DESTACADA E AMPLIADA -->
+                    <div class="increment-box-large">
+                        <label>➕ Adicionar Votos neste Lançamento:</label>
+                        <div class="increment-row-large">
+                            <input type="number" id="add-votos-${index}" class="input-add-votos" placeholder="+ Qtd" min="1">
                         </div>
+                        <div style="display: flex; gap: 4px;">
+                            <button type="button" class="btn-quick-add" onclick="somarRapido(${index}, 1)">+1</button>
+                            <button type="button" class="btn-quick-add" onclick="somarRapido(${index}, 5)">+5</button>
+                            <button type="button" class="btn-quick-add" onclick="somarRapido(${index}, 10)">+10</button>
+                        </div>
+                        <button type="button" class="btn-inc-add-large" onclick="processarSomarVotos()">+ Somar Todos os Votos</button>
                     </div>
                 `;
                 container.appendChild(box);
             });
 
-            desenharGraficoAdmin(eleicao.historico || []);
+            desenharGraficoAdmin(cargo.historico || []);
+        }
+
+        function somarRapido(index, qtd) {
+            const elAdd = document.getElementById(`add-votos-${index}`);
+            if (elAdd) {
+                let actual = parseInt(elAdd.value) || 0;
+                elAdd.value = actual + qtd;
+            }
         }
 
         function sincronizarCampos() {
-            const eleicao = getEleicaoAtual();
-            if (!eleicao) return;
+            const cargo = getCargoAtual();
+            if (!cargo) return;
 
-            eleicao.tituloEleicao = document.getElementById('tituloEleicao').value || eleicao.tituloEleicao;
-            eleicao.totalEleitores = parseInt(document.getElementById('totalEleitores').value) || 0;
-            eleicao.brancos = parseInt(document.getElementById('brancos').value) || 0;
-            eleicao.nulos = parseInt(document.getElementById('nulos').value) || 0;
+            cargo.totalEleitores = parseInt(document.getElementById('totalEleitoresCargo').value) || 0;
+            cargo.brancos = parseInt(document.getElementById('brancosCargo').value) || 0;
+            cargo.nulos = parseInt(document.getElementById('nulosCargo').value) || 0;
 
-            eleicao.candidatos.forEach((cand, index) => {
+            cargo.candidatos.forEach((cand, index) => {
                 const elNome = document.getElementById(`nome-cand-${index}`);
                 const elVotos = document.getElementById(`votos-cand-${index}`);
                 const elAdd = document.getElementById(`add-votos-${index}`);
@@ -399,9 +527,9 @@
 
                     const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
                     sincronizarCampos();
-                    const eleicao = getEleicaoAtual();
-                    if (eleicao && eleicao.candidatos[index]) {
-                        eleicao.candidatos[index].foto = compressedBase64;
+                    const cargo = getCargoAtual();
+                    if (cargo && cargo.candidatos[index]) {
+                        cargo.candidatos[index].foto = compressedBase64;
                     }
                     renderizarFormularioCandidatos();
                 };
@@ -410,69 +538,67 @@
             reader.readAsDataURL(file);
         }
 
-        function adicionarCandidato() {
+        function adicionarCandidatoCargoAtual() {
             sincronizarCampos();
-            const eleicao = getEleicaoAtual();
-            if (eleicao) {
-                eleicao.candidatos.push({ id: Date.now(), nome: `Candidato ${eleicao.candidatos.length + 1}`, foto: '', votos: 0 });
+            const cargo = getCargoAtual();
+            if (cargo) {
+                cargo.candidatos.push({ id: Date.now(), nome: `Candidato ${cargo.candidatos.length + 1}`, foto: '', votos: 0 });
                 renderizarFormularioCandidatos();
             }
         }
 
         function removerCandidato(index) {
             sincronizarCampos();
-            const eleicao = getEleicaoAtual();
-            if (eleicao) {
-                eleicao.candidatos.splice(index, 1);
+            const cargo = getCargoAtual();
+            if (cargo) {
+                cargo.candidatos.splice(index, 1);
                 renderizarFormularioCandidatos();
             }
         }
 
-        function alternarTurno() {
+        function alternarTurnoCargoAtual() {
             sincronizarCampos();
+            const cargo = getCargoAtual();
             const eleicao = getEleicaoAtual();
-            if (!eleicao) return;
+            if (!cargo || !eleicao) return;
 
-            if (eleicao.turno === '1') {
-                if (confirm('Deseja avançar para o 2º Turno desta eleição?\n\nIsso salvará os dados e o gráfico do 1º Turno nas abas públicas e selecionará os 2 candidatos mais votados.')) {
-                    // Backup completo do 1º Turno
-                    eleicao.dados1Turno = {
-                        candidatos: JSON.parse(JSON.stringify(eleicao.candidatos)),
-                        brancos: eleicao.brancos,
-                        nulos: eleicao.nulos,
-                        totalEleitores: eleicao.totalEleitores,
-                        historico: JSON.parse(JSON.stringify(eleicao.historico || []))
+            if (cargo.turno === '1') {
+                if (confirm(`Deseja avançar para o 2º Turno no cargo "${cargo.nome}"?\n\nOs dados e gráfico do 1º Turno ficarão salvos na aba 1º Turno do público.`)) {
+                    cargo.dados1Turno = {
+                        candidatos: JSON.parse(JSON.stringify(cargo.candidatos)),
+                        brancos: cargo.brancos,
+                        nulos: cargo.nulos,
+                        totalEleitores: cargo.totalEleitores,
+                        historico: JSON.parse(JSON.stringify(cargo.historico || []))
                     };
 
-                    // Seleção dos 2 mais votados para o 2º Turno
-                    const top2 = JSON.parse(JSON.stringify(eleicao.candidatos))
+                    const top2 = JSON.parse(JSON.stringify(cargo.candidatos))
                         .sort((a, b) => b.votos - a.votos)
                         .slice(0, 2)
                         .map(c => ({ ...c, votos: 0 }));
 
-                    eleicao.dados2Turno = {
+                    cargo.dados2Turno = {
                         candidatos: top2,
                         brancos: 0,
                         nulos: 0,
-                        totalEleitores: eleicao.totalEleitores,
+                        totalEleitores: cargo.totalEleitores,
                         historico: []
                     };
 
-                    eleicao.turno = '2';
-                    eleicao.status = 'ABERTA';
-                    eleicao.candidatos = top2;
-                    eleicao.brancos = 0;
-                    eleicao.nulos = 0;
-                    eleicao.historico = [];
+                    cargo.turno = '2';
+                    cargo.candidatos = top2;
+                    cargo.brancos = 0;
+                    cargo.nulos = 0;
+                    cargo.historico = [];
 
-                    renderizarFormularioCandidatos();
-                    salvarEleicaoAtual(true);
+                    carregarDadosCargoForm();
+                    salvarEMultipulicarVotos(true);
                 }
             } else {
-                if (confirm('Voltar a visualizar/editar o 1º Turno desta eleição?')) {
-                    eleicao.turno = '1';
-                    renderizarFormularioCandidatos();
-                    salvarEleicaoAtual(true);
+                if (confirm(`Voltar a visualizar/editar o 1º Turno do cargo "${cargo.nome}"?`)) {
+                    cargo.turno = '1';
+                    carregarDadosCargoForm();
+                    salvarEMultipulicarVotos(true);
                 }
             }
         }
@@ -481,11 +607,11 @@
             const eleicao = getEleicaoAtual();
             if (eleicao) {
                 eleicao.status = novoStatus;
-                salvarEleicaoAtual(true);
+                salvarEMultipulicarVotos(true);
             }
         }
 
-        function salvarEleicaoAtual(alertar = false) {
+        function salvarEMultipulicarVotos(alertar = false) {
             sincronizarCampos();
             const eleicao = getEleicaoAtual();
             if (!eleicao) return;
@@ -494,30 +620,30 @@
             const horaFormatada = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             eleicao.ultimaAtualizacao = agora.toLocaleDateString('pt-BR') + ' às ' + horaFormatada;
 
-            const votosMap = {};
-            eleicao.candidatos.forEach(c => { votosMap[c.nome] = c.votos; });
-            
-            if (!eleicao.historico) eleicao.historico = [];
-            eleicao.historico.push({ hora: horaFormatada, votosPorCand: votosMap });
+            eleicao.cargos.forEach(c => {
+                const votosMap = {};
+                c.candidatos.forEach(cand => { votosMap[cand.nome] = cand.votos; });
+                if (!c.historico) c.historico = [];
+                c.historico.push({ hora: horaFormatada, votosPorCand: votosMap });
 
-            // Atualiza snapshot do turno ativo
-            if (eleicao.turno === '1') {
-                eleicao.dados1Turno = {
-                    candidatos: JSON.parse(JSON.stringify(eleicao.candidatos)),
-                    brancos: eleicao.brancos,
-                    nulos: eleicao.nulos,
-                    totalEleitores: eleicao.totalEleitores,
-                    historico: JSON.parse(JSON.stringify(eleicao.historico))
-                };
-            } else {
-                eleicao.dados2Turno = {
-                    candidatos: JSON.parse(JSON.stringify(eleicao.candidatos)),
-                    brancos: eleicao.brancos,
-                    nulos: eleicao.nulos,
-                    totalEleitores: eleicao.totalEleitores,
-                    historico: JSON.parse(JSON.stringify(eleicao.historico))
-                };
-            }
+                if (c.turno === '1') {
+                    c.dados1Turno = {
+                        candidatos: JSON.parse(JSON.stringify(c.candidatos)),
+                        brancos: c.brancos,
+                        nulos: c.nulos,
+                        totalEleitores: c.totalEleitores,
+                        historico: JSON.parse(JSON.stringify(c.historico))
+                    };
+                } else {
+                    c.dados2Turno = {
+                        candidatos: JSON.parse(JSON.stringify(c.candidatos)),
+                        brancos: c.brancos,
+                        nulos: c.nulos,
+                        totalEleitores: c.totalEleitores,
+                        historico: JSON.parse(JSON.stringify(c.historico))
+                    };
+                }
+            });
 
             salvarListaNoStorage();
 
@@ -525,8 +651,8 @@
                 transmitirParaPúblico(eleicao);
             }
 
-            renderizarFormularioCandidatos();
-            if (alertar) alert('Apuração atualizada e dados gravados com sucesso!');
+            carregarDadosCargoForm();
+            if (alertar) alert('Apuração atualizada com sucesso!');
         }
 
         function desenharGraficoAdmin(historico) {
@@ -543,7 +669,7 @@
                 ctx.fillStyle = '#64748b';
                 ctx.font = '14px Segoe UI, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Nenhum histórico registrado ainda para este turno.', canvas.width / 2, canvas.height / 2);
+                ctx.fillText('Nenhum histórico registrado ainda para este cargo.', canvas.width / 2, canvas.height / 2);
                 return;
             }
 
