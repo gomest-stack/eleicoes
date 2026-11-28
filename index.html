@@ -8,7 +8,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
         body { background-color: #edf2f7; color: #1a202c; padding-bottom: 40px; }
         
-        /* Topo Limpo e Profissional */
         .tse-header { background: #081d38; color: #ffffff; padding: 20px 24px; border-bottom: 4px solid #f59e0b; box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
         .tse-header-inner { max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
         .tse-brand { display: flex; align-items: center; gap: 14px; }
@@ -16,7 +15,6 @@
         .tse-title-sub { font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; color: #fbbf24; font-weight: 700; }
         .tse-title-main { font-size: 24px; font-weight: 800; color: #ffffff; }
 
-        /* Abas dos Turnos */
         .tabs-container { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
         .btn-tab {
             background: rgba(255, 255, 255, 0.12);
@@ -40,13 +38,11 @@
 
         .container { max-width: 900px; margin: 24px auto 0; padding: 0 16px; }
 
-        /* Seletor de Cargos */
         .cargos-bar { background: #ffffff; border-radius: 14px; padding: 16px 20px; margin-bottom: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 10px rgba(0,0,0,0.03); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
         .cargos-label { font-size: 13px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
         .btn-cargo { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 8px 18px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.2s; }
         .btn-cargo.active { background: #0288d1; color: #ffffff; border-color: #0288d1; box-shadow: 0 3px 8px rgba(2, 136, 209, 0.3); }
 
-        /* Barra de Status */
         .status-bar { background: #ffffff; border-radius: 14px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 16px; }
         .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 800; text-transform: uppercase; }
         .pulse-green { width: 10px; height: 10px; background-color: #10b981; border-radius: 50%; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); animation: pulse 1.6s infinite; }
@@ -58,12 +54,10 @@
         .clock-badge { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #475569; font-weight: 600; background: #f8fafc; padding: 8px 14px; border-radius: 8px; border: 1px solid #e2e8f0; }
         .clock-badge strong { color: #0288d1; }
 
-        /* Card de Projeção & Análise */
         .projecao-card { background: linear-gradient(135deg, #081d38, #0f3460); color: #ffffff; border-radius: 16px; padding: 22px 24px; margin-bottom: 20px; border: 1px solid #1e40af; box-shadow: 0 6px 16px rgba(8, 29, 56, 0.2); }
         .projecao-header { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #fbbf24; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
         .projecao-texto { font-size: 16px; font-weight: 600; line-height: 1.5; color: #f8fafc; }
 
-        /* Card do Candidato */
         .cand-card { background: #ffffff; border-radius: 16px; padding: 22px; margin-bottom: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 10px rgba(0,0,0,0.03); display: flex; flex-direction: column; gap: 14px; transition: transform 0.2s; }
         .cand-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
         
@@ -90,7 +84,6 @@
         .progress-bar-bg { background: #e2e8f0; height: 16px; border-radius: 8px; overflow: hidden; }
         .progress-bar-fill { background: linear-gradient(90deg, #0288d1, #2563eb); height: 100%; width: 0%; transition: width 0.6s ease; border-radius: 8px; }
 
-        /* Resumo Estatístico */
         .stats-container { background: #ffffff; border-radius: 16px; padding: 22px; border: 1px solid #e2e8f0; margin-top: 24px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
         .stats-title { font-size: 16px; font-weight: 800; color: #081d38; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; }
         
@@ -199,7 +192,7 @@
 
         function normalizarDados(raw) {
             if (!raw) return null;
-            if (raw.candidatos && !raw.cargos) {
+            if (raw.candidatos && (!raw.cargos || !Array.isArray(raw.cargos))) {
                 return {
                     tituloEleicao: raw.tituloEleicao || 'Eleições',
                     status: raw.status || 'ABERTA',
@@ -223,28 +216,27 @@
 
         function renderizar(rawData) {
             const data = normalizarDados(rawData);
-            if (!data || !data.cargos || data.cargos.length === 0) return;
+            if (!data || !data.cargos || !Array.isArray(data.cargos) || data.cargos.length === 0) return;
 
             if (data.tituloEleicao) {
                 document.getElementById('tituloEleicaoView').innerText = data.tituloEleicao;
             }
             document.getElementById('lastUpdate').innerText = data.ultimaAtualizacao || '--';
 
-            // Seletor de Cargos
             const cargosBar = document.getElementById('cargosBarContainer');
             const cargosBtns = document.getElementById('cargosBtns');
 
             if (data.cargos.length > 1) {
                 cargosBar.style.display = 'flex';
                 cargosBtns.innerHTML = data.cargos.map(c => `
-                    <button class="btn-cargo ${(cargoSelecionadoId === c.id || (!cargoSelecionadoId && data.cargos.id === c.id)) ? 'active' : ''}" 
+                    <button class="btn-cargo ${(cargoSelecionadoId === c.id || (!cargoSelecionadoId && data.cargos[0].id === c.id)) ? 'active' : ''}" 
                             onclick="selecionarCargoView('${c.id}')">${c.nome}</button>
                 `).join('');
             } else {
                 cargosBar.style.display = 'none';
             }
 
-            const cargoAtivo = data.cargos.find(c => c.id === cargoSelecionadoId) || data.cargos;
+            const cargoAtivo = data.cargos.find(c => c.id === cargoSelecionadoId) || data.cargos[0];
             cargoSelecionadoId = cargoAtivo.id;
 
             const temDoisTurnos = cargoAtivo.dados1Turno && (cargoAtivo.dados2Turno || cargoAtivo.turno === '2');
@@ -252,7 +244,6 @@
                 turnoSelecionadoView = cargoAtivo.turno || '1';
             }
 
-            // Abas de Turno
             const tabsBox = document.getElementById('tabsTurnoContainer');
             if (temDoisTurnos || cargoAtivo.turno === '2') {
                 tabsBox.innerHTML = `
@@ -302,7 +293,7 @@
 
             candidatos.sort((a, b) => (b.votos || 0) - (a.votos || 0));
 
-            const primeiroVotos = candidatos.length > 0 ? (candidatos.votos || 0) : 0;
+            const primeiroVotos = candidatos.length > 0 ? (candidatos[0].votos || 0) : 0;
             const alguemEleito1Turno = totalValidos > 0 && primeiroVotos > (totalValidos / 2);
 
             atualizarProjecaoMatematica(votacaoAberta, turnoSelecionadoView, candidatos, totalValidos, totalEleitores, totalGeral, alguemEleito1Turno, cargoAtivo.turno, data.status);
@@ -371,8 +362,8 @@
                 return;
             }
 
-            const lider = candidatos;
-            const segundo = candidatos.length > 1 ? candidatos : null;
+            const lider = candidatos[0];
+            const segundo = candidatos.length > 1 ? candidatos[1] : null;
             const diff = segundo ? (lider.votos - segundo.votos) : lider.votos;
             const pctLider = ((lider.votos / totalValidos) * 100).toFixed(2).replace('.', ',');
 
