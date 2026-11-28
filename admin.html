@@ -8,7 +8,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
         body { background-color: #f1f5f9; color: #0f172a; padding: 24px 16px; }
         
-        /* Container Principal do Admin Ampliado */
         .admin-card { max-width: 1040px; margin: 0 auto; background: #ffffff; padding: 34px; border-radius: 20px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); border: 1px solid #cbd5e1; }
         
         .header-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 2px dashed #cbd5e1; padding-bottom: 18px; flex-wrap: wrap; gap: 12px; }
@@ -29,7 +28,6 @@
 
         .badge-live-active { background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; text-transform: uppercase; display: inline-block; }
 
-        /* Abas de Cargos Grandes */
         .cargos-bar-admin { background: #e2e8f0; padding: 8px; border-radius: 14px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
         .cargos-tabs-admin { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
         .btn-cargo-tab { padding: 12px 20px; border: none; border-radius: 10px; font-weight: 800; font-size: 15px; background: transparent; color: #475569; cursor: pointer; text-align: center; }
@@ -87,7 +85,6 @@
 
         label { display: block; margin-top: 8px; margin-bottom: 6px; font-size: 13px; color: #334155; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
         
-        /* Entradas de Texto e Número Gigantes e Legíveis */
         input[type="number"], input[type="text"], input[type="file"] { 
             width: 100%; 
             padding: 14px; 
@@ -104,7 +101,6 @@
             box-shadow: 0 0 0 3px rgba(2, 136, 209, 0.15);
         }
 
-        /* CAIXA DE ADICIONAR VOTOS DESTACADA E LIMPA */
         .increment-box-large { 
             background: #eff6ff; 
             border: 2px solid #3b82f6; 
@@ -150,7 +146,10 @@
         <div id="viewLista">
             <div class="header-title">
                 <h1>📁 Gerenciador de Eleições</h1>
-                <button class="btn-main-add" onclick="criarNovaEleicao()">➕ Criar Nova Eleição</button>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-main-add" onclick="criarNovaEleicao()">➕ Criar Nova Eleição</button>
+                    <button class="btn-delete" style="padding: 12px 18px; border-radius: 12px; font-size: 14px;" onclick="resetarBancoDeDados()">⚠️ Resetar Dados</button>
+                </div>
             </div>
             <div id="listaEleicoesContainer"></div>
         </div>
@@ -228,40 +227,60 @@
             const ativaId = localStorage.getItem('eleicaoAtivaId');
 
             if (salvas) {
-                try { eleicoes = JSON.parse(salvas); } catch(e) { eleicoes = []; }
+                try { 
+                    eleicoes = JSON.parse(salvas); 
+                    if (!Array.isArray(eleicoes)) eleicoes = [];
+                } catch(e) { 
+                    eleicoes = []; 
+                }
             }
 
             if (!eleicoes || eleicoes.length === 0) {
-                const padrao = {
-                    id: 'eleicao_' + Date.now(),
-                    tituloEleicao: 'Eleições - Apuração Oficial',
-                    status: 'ABERTA',
-                    ultimaAtualizacao: 'Inicializado',
-                    cargos: [
-                        {
-                            id: 'cargo_1',
-                            nome: 'Diretor',
-                            turno: '1',
-                            totalEleitores: 500,
-                            brancos: 0,
-                            nulos: 0,
-                            candidatos: [
-                                { id: 101, nome: 'Candidato A', foto: '', votos: 0 },
-                                { id: 102, nome: 'Candidato B', foto: '', votos: 0 }
-                            ],
-                            historico: []
-                        }
-                    ]
-                };
-                eleicoes = [padrao];
-                eleicaoAtivaId = padrao.id;
-                salvarListaNoStorage();
-                transmitirParaPúblico(padrao);
+                criarEleicaoPadrao();
             } else {
-                eleicaoAtivaId = ativaId || (eleicoes ? eleicoes.id : null);
+                eleicaoAtivaId = ativaId || (eleicoes.length > 0 ? eleicoes[0].id : null);
             }
 
             renderizarListaEleicoes();
+        }
+
+        function criarEleicaoPadrao() {
+            const padrao = {
+                id: 'eleicao_' + Date.now(),
+                tituloEleicao: 'Eleições - Apuração Oficial',
+                status: 'ABERTA',
+                ultimaAtualizacao: 'Inicializado',
+                cargos: [
+                    {
+                        id: 'cargo_1',
+                        nome: 'Diretor',
+                        turno: '1',
+                        totalEleitores: 500,
+                        brancos: 0,
+                        nulos: 0,
+                        candidatos: [
+                            { id: 101, nome: 'Candidato A', foto: '', votos: 0 },
+                            { id: 102, nome: 'Candidato B', foto: '', votos: 0 }
+                        ],
+                        historico: []
+                    }
+                ]
+            };
+            eleicoes = [padrao];
+            eleicaoAtivaId = padrao.id;
+            salvarListaNoStorage();
+            transmitirParaPublico(padrao);
+        }
+
+        function resetarBancoDeDados() {
+            if (confirm('Deseja resetar os dados salvos e restaurar uma eleição limpa?')) {
+                localStorage.removeItem('listaEleicoes');
+                localStorage.removeItem('eleicaoAtivaId');
+                localStorage.removeItem('dadosApuracao');
+                criarEleicaoPadrao();
+                renderizarListaEleicoes();
+                alert('Dados limpos com sucesso!');
+            }
         }
 
         function salvarListaNoStorage() {
@@ -269,7 +288,7 @@
             localStorage.setItem('eleicaoAtivaId', eleicaoAtivaId);
         }
 
-        function transmitirParaPúblico(eleicao) {
+        function transmitirParaPublico(eleicao) {
             localStorage.setItem('dadosApuracao', JSON.stringify(eleicao));
         }
 
@@ -285,7 +304,7 @@
                 const item = document.createElement('div');
                 item.className = 'eleicao-list-item';
                 
-                const totalCargos = e.cargos ? e.cargos.length : 1;
+                const totalCargos = (e.cargos && Array.isArray(e.cargos)) ? e.cargos.length : 1;
 
                 item.innerHTML = `
                     <div class="eleicao-info">
@@ -337,7 +356,7 @@
             eleicaoAtivaId = id;
             salvarListaNoStorage();
             const eleicao = eleicoes.find(e => e.id === id);
-            if (eleicao) transmitirParaPúblico(eleicao);
+            if (eleicao) transmitirParaPublico(eleicao);
             renderizarListaEleicoes();
             alert(`A eleição "${eleicao.tituloEleicao}" agora está TRANSMITINDO AO VIVO na tela pública!`);
         }
@@ -346,8 +365,8 @@
             if (confirm('Deseja realmente excluir esta eleição?')) {
                 eleicoes = eleicoes.filter(e => e.id !== id);
                 if (eleicaoAtivaId === id && eleicoes.length > 0) {
-                    eleicaoAtivaId = eleicoes.id;
-                    transmitirParaPúblico(eleicoes);
+                    eleicaoAtivaId = eleicoes[0].id;
+                    transmitirParaPublico(eleicoes[0]);
                 }
                 salvarListaNoStorage();
                 renderizarListaEleicoes();
@@ -355,13 +374,13 @@
         }
 
         function getEleicaoAtual() {
-            return eleicoes.find(e => e.id === eleicaoEditandoId);
+            return eleicoes.find(e => e.id === eleicaoEditandoId) || eleicoes[0];
         }
 
         function getCargoAtual() {
             const eleicao = getEleicaoAtual();
-            if (!eleicao || !eleicao.cargos) return null;
-            return eleicao.cargos.find(c => c.id === cargoAtivoId) || eleicao.cargos;
+            if (!eleicao || !eleicao.cargos || !Array.isArray(eleicao.cargos) || eleicao.cargos.length === 0) return null;
+            return eleicao.cargos.find(c => c.id === cargoAtivoId) || eleicao.cargos[0];
         }
 
         function abrirEdicao(id) {
@@ -369,13 +388,13 @@
             const eleicao = getEleicaoAtual();
             if (!eleicao) return;
 
-            if (!eleicao.cargos || eleicao.cargos.length === 0) {
+            if (!eleicao.cargos || !Array.isArray(eleicao.cargos) || eleicao.cargos.length === 0) {
                 eleicao.cargos = [{
                     id: 'cargo_1', nome: 'Geral', turno: '1', totalEleitores: 100, brancos: 0, nulos: 0, candidatos: [], historico: []
                 }];
             }
 
-            cargoAtivoId = eleicao.cargos.id;
+            cargoAtivoId = eleicao.cargos[0].id;
 
             document.getElementById('viewLista').style.display = 'none';
             document.getElementById('viewDetalhes').style.display = 'block';
@@ -389,6 +408,8 @@
             const eleicao = getEleicaoAtual();
             const container = document.getElementById('cargosTabsAdmin');
             container.innerHTML = '';
+
+            if (!eleicao || !eleicao.cargos) return;
 
             eleicao.cargos.forEach(c => {
                 const btn = document.createElement('button');
@@ -442,7 +463,7 @@
 
             if (confirm(`Deseja realmente excluir o cargo "${cargo.nome}" desta eleição?`)) {
                 eleicao.cargos = eleicao.cargos.filter(c => c.id !== cargoAtivoId);
-                cargoAtivoId = eleicao.cargos.id;
+                cargoAtivoId = eleicao.cargos[0].id;
                 renderizarAbasCargos();
                 carregarDadosCargoForm();
                 salvarEMultipulicarVotos(false);
@@ -505,7 +526,6 @@
                     <label>Total de Votos Acumulados:</label>
                     <input type="number" id="votos-cand-${index}" value="${cand.votos}" min="0">
 
-                    <!-- CAIXA DE ADICIONAR VOTOS LIMPA E DESTACADA -->
                     <div class="increment-box-large">
                         <label>➕ Adicionar Votos neste Lançamento:</label>
                         <input type="number" id="add-votos-${index}" class="input-add-votos" placeholder="+ Qtd de Votos" min="1">
@@ -540,7 +560,7 @@
         }
 
         function carregarEComprimirFoto(event, index) {
-            const file = event.target.files && event.target.files;
+            const file = event.target.files && event.target.files[0];
             if (!file) return;
 
             const reader = new FileReader();
@@ -686,7 +706,7 @@
             salvarListaNoStorage();
 
             if (eleicao.id === eleicaoAtivaId) {
-                transmitirParaPúblico(eleicao);
+                transmitirParaPublico(eleicao);
             }
 
             carregarDadosCargoForm();
