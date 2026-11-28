@@ -6,108 +6,140 @@
     <title>Painel de Controle - Gerenciador de Eleições</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-        body { background-color: #f1f5f9; color: #0f172a; padding: 20px; }
-        .admin-card { max-width: 960px; margin: 0 auto; background: #ffffff; padding: 28px; border-radius: 18px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0; }
+        body { background-color: #f1f5f9; color: #0f172a; padding: 24px 16px; }
         
-        .header-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed #e2e8f0; padding-bottom: 14px; flex-wrap: wrap; gap: 10px; }
-        h1 { font-size: 24px; color: #0f172a; font-weight: 800; }
+        /* Container Principal do Admin Ampliado */
+        .admin-card { max-width: 1040px; margin: 0 auto; background: #ffffff; padding: 34px; border-radius: 20px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); border: 1px solid #cbd5e1; }
         
-        .btn-main-add { background-color: #16a34a; color: white; padding: 10px 18px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; }
-        .btn-back { background-color: #64748b; color: white; padding: 8px 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+        .header-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 2px dashed #cbd5e1; padding-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+        h1 { font-size: 28px; color: #0f172a; font-weight: 800; }
+        
+        .btn-main-add { background-color: #16a34a; color: white; padding: 12px 22px; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 15px; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25); }
+        .btn-back { background-color: #475569; color: white; padding: 10px 18px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; }
 
-        .eleicao-list-item { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 18px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-        .eleicao-info h3 { font-size: 18px; color: #081d38; font-weight: 800; }
-        .eleicao-info p { font-size: 13px; color: #64748b; margin-top: 4px; font-weight: 600; }
+        .eleicao-list-item { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 20px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+        .eleicao-info h3 { font-size: 20px; color: #081d38; font-weight: 800; }
+        .eleicao-info p { font-size: 14px; color: #64748b; margin-top: 6px; font-weight: 600; }
         
-        .eleicao-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-        .btn-action { padding: 8px 14px; border-radius: 8px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .eleicao-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-action { padding: 10px 16px; border-radius: 10px; border: none; font-weight: 800; font-size: 14px; cursor: pointer; }
         .btn-live { background-color: #2563eb; color: white; }
         .btn-edit { background-color: #d97706; color: white; }
         .btn-delete { background-color: #dc2626; color: white; }
 
-        .badge-live-active { background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase; display: inline-block; }
+        .badge-live-active { background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; text-transform: uppercase; display: inline-block; }
 
-        /* Abas de Cargos no Admin */
-        .cargos-tabs-admin { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; background: #e2e8f0; padding: 6px; border-radius: 12px; }
-        .btn-cargo-tab { flex: 1; min-width: 120px; padding: 10px; border: none; border-radius: 8px; font-weight: 700; font-size: 14px; background: transparent; color: #475569; cursor: pointer; text-align: center; }
-        .btn-cargo-tab.active { background: #ffffff; color: #0288d1; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-        .btn-add-cargo { background: #0288d1; color: white; padding: 10px 16px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 13px; }
+        /* Abas de Cargos Grandes */
+        .cargos-bar-admin { background: #e2e8f0; padding: 8px; border-radius: 14px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+        .cargos-tabs-admin { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+        .btn-cargo-tab { padding: 12px 20px; border: none; border-radius: 10px; font-weight: 800; font-size: 15px; background: transparent; color: #475569; cursor: pointer; text-align: center; }
+        .btn-cargo-tab.active { background: #ffffff; color: #0288d1; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+        .btn-add-cargo { background: #0288d1; color: white; padding: 12px 18px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; font-size: 14px; }
+        .btn-delete-cargo { background: #ef4444; color: white; padding: 10px 14px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 13px; }
 
-        .control-btns { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-        button { flex: 1; min-width: 130px; padding: 12px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; transition: all 0.2s ease; }
-        button:hover { opacity: 0.9; transform: translateY(-1px); }
+        .control-btns { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        button { padding: 14px 18px; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 15px; transition: all 0.2s ease; }
+        button:hover { opacity: 0.92; transform: translateY(-1px); }
         
-        .btn-open { background-color: #16a34a; color: white; }
-        .btn-close { background-color: #dc2626; color: white; }
-        .btn-turno { background-color: #0288d1; color: white; width: 100%; margin-bottom: 16px; font-size: 14px; }
-        .btn-add-cand { background-color: #d97706; color: white; margin-bottom: 20px; width: 100%; font-size: 15px; }
-        .btn-remove { background-color: #ef4444; color: white; padding: 4px 10px; font-size: 12px; border-radius: 6px; }
-        .btn-save-master { background-color: #15803d; color: white; width: 100%; margin-top: 20px; font-size: 18px; padding: 16px; font-weight: 900; box-shadow: 0 4px 12px rgba(21, 128, 61, 0.3); }
-        .btn-print { background-color: #475569; color: white; width: 100%; margin-top: 10px; font-size: 15px; padding: 12px; }
+        .btn-open { background-color: #16a34a; color: white; flex: 1; min-width: 150px; }
+        .btn-close { background-color: #dc2626; color: white; flex: 1; min-width: 150px; }
+        .btn-turno { background-color: #0288d1; color: white; width: 100%; margin-bottom: 20px; font-size: 16px; padding: 14px; }
+        .btn-add-cand { background-color: #d97706; color: white; margin-bottom: 24px; width: 100%; font-size: 16px; padding: 14px; }
+        .btn-remove { background-color: #ef4444; color: white; padding: 6px 12px; font-size: 13px; border-radius: 8px; font-weight: 700; }
+        
+        .btn-save-master { 
+            background-color: #15803d; 
+            color: white; 
+            width: 100%; 
+            margin-top: 24px; 
+            font-size: 20px; 
+            padding: 18px; 
+            font-weight: 900; 
+            border-radius: 14px;
+            box-shadow: 0 6px 16px rgba(21, 128, 61, 0.35); 
+            letter-spacing: 0.5px;
+        }
+        .btn-print { background-color: #475569; color: white; width: 100%; margin-top: 12px; font-size: 16px; padding: 14px; }
 
         .candidatos-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 18px;
-            margin-bottom: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 22px;
+            margin-bottom: 24px;
         }
 
         .cand-card-admin { 
             background: #ffffff; 
-            padding: 20px; 
-            border-radius: 16px; 
-            border: 2px solid #e2e8f0; 
+            padding: 24px; 
+            border-radius: 18px; 
+            border: 2px solid #cbd5e1; 
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            gap: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
         }
-        .cand-header-admin { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
-        .cand-header-admin h3 { font-size: 16px; color: #081d38; font-weight: 800; }
+        .cand-header-admin { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+        .cand-header-admin h3 { font-size: 18px; color: #081d38; font-weight: 800; }
         
-        .photo-center { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 4px 0; }
-        .preview-img-admin { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 3px solid #0288d1; background-color: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 30px; }
-        .photo-status { font-size: 11px; font-weight: 600; color: #16a34a; }
+        .photo-center { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 6px 0; }
+        .preview-img-admin { width: 86px; height: 86px; border-radius: 50%; object-fit: cover; border: 4px solid #0288d1; background-color: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 34px; }
+        .photo-status { font-size: 12px; font-weight: 700; color: #16a34a; }
 
-        label { display: block; margin-top: 6px; margin-bottom: 4px; font-size: 12px; color: #475569; font-weight: 800; text-transform: uppercase; }
-        input[type="number"], input[type="text"], input[type="file"] { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 14px; }
+        label { display: block; margin-top: 8px; margin-bottom: 6px; font-size: 13px; color: #334155; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
         
-        /* CAIXA DE ADICIONAR VOTOS AMPLIADA E DESTACADA */
+        /* Entradas de Texto e Número Gigantes e Legíveis */
+        input[type="number"], input[type="text"], input[type="file"] { 
+            width: 100%; 
+            padding: 14px; 
+            border-radius: 10px; 
+            border: 2px solid #cbd5e1; 
+            background: #ffffff; 
+            color: #0f172a; 
+            font-size: 16px; 
+            font-weight: 700;
+        }
+        input[type="number"]:focus, input[type="text"]:focus {
+            border-color: #0288d1;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(2, 136, 209, 0.15);
+        }
+
+        /* CAIXA DE ADICIONAR VOTOS DESTACADA E LIMPA */
         .increment-box-large { 
             background: #eff6ff; 
             border: 2px solid #3b82f6; 
-            padding: 14px; 
-            border-radius: 12px; 
-            margin-top: 6px; 
+            padding: 16px; 
+            border-radius: 14px; 
+            margin-top: 8px; 
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 10px;
         }
-        .increment-box-large label { color: #1d4ed8; font-size: 13px; margin: 0; font-weight: 900; }
-        .increment-row-large { display: flex; gap: 8px; }
+        .increment-box-large label { color: #1e40af; font-size: 13px; margin: 0; font-weight: 900; }
         .input-add-votos {
-            font-size: 18px !important;
-            font-weight: 800 !important;
-            padding: 12px !important;
-            border: 2px solid #3b82f6 !important;
+            font-size: 22px !important;
+            font-weight: 900 !important;
+            padding: 14px !important;
+            border: 2px solid #2563eb !important;
             text-align: center;
             color: #1e3a8a !important;
             background: #ffffff !important;
+            border-radius: 10px !important;
         }
-        .btn-quick-add { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; font-weight: 800; border-radius: 6px; padding: 6px; cursor: pointer; font-size: 12px; flex: 1; }
-        .btn-inc-add-large { background: #16a34a; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 900; cursor: pointer; font-size: 14px; width: 100%; text-transform: uppercase; }
 
-        .global-box { background: #f8fafc; padding: 18px; border-radius: 14px; border: 1px solid #e2e8f0; margin-bottom: 20px; }
-        .badge-turno-info { text-align: center; font-weight: bold; color: #92400e; background: #fef3c7; padding: 12px; border-radius: 10px; margin-bottom: 16px; font-size: 15px; border: 1px solid #fde68a; }
+        .global-box { background: #f8fafc; padding: 22px; border-radius: 16px; border: 2px solid #e2e8f0; margin-bottom: 24px; }
+        .global-box h3 { font-size: 18px; color: #081d38; font-weight: 800; margin-bottom: 12px; }
+        
+        .badge-turno-info { text-align: center; font-weight: 800; color: #92400e; background: #fef3c7; padding: 14px; border-radius: 12px; margin-bottom: 20px; font-size: 16px; border: 2px solid #fde68a; }
 
-        .chart-box-admin { background: #f8fafc; padding: 18px; border-radius: 14px; border: 1px solid #e2e8f0; margin-top: 20px; }
-        .chart-box-admin h3 { font-size: 15px; color: #0f172a; margin-bottom: 12px; text-align: center; }
+        .chart-box-admin { background: #f8fafc; padding: 22px; border-radius: 16px; border: 2px solid #e2e8f0; margin-top: 24px; }
+        .chart-box-admin h3 { font-size: 16px; color: #0f172a; margin-bottom: 14px; text-align: center; font-weight: 800; text-transform: uppercase; }
 
         @media print {
             body { background: white; padding: 0; }
             .admin-card { border: none; box-shadow: none; max-width: 100%; width: 100%; padding: 0; }
-            .control-btns, .btn-add-cand, .btn-save-master, .btn-print, .btn-turno, input[type="file"], .btn-remove, .increment-box-large, .btn-back, .cargos-tabs-admin, .btn-add-cargo { display: none !important; }
-            input { border: none !important; background: transparent !important; font-weight: bold; font-size: 16px !important; }
+            .control-btns, .btn-add-cand, .btn-save-master, .btn-print, .btn-turno, input[type="file"], .btn-remove, .increment-box-large, .btn-back, .cargos-bar-admin { display: none !important; }
+            input { border: none !important; background: transparent !important; font-weight: bold; font-size: 18px !important; }
             .cand-card-admin { border: 1px solid #cbd5e1 !important; page-break-inside: avoid; }
         }
     </style>
@@ -138,37 +170,45 @@
             </div>
 
             <!-- GERENCIADOR DE CARGOS -->
-            <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
-                <h3 style="font-size: 15px; color: #081d38; font-weight: 800;">Cargos nesta Eleição:</h3>
-                <button class="btn-add-cargo" onclick="adicionarNovoCargo()">➕ Adicionar Cargo</button>
+            <div class="cargos-bar-admin">
+                <div class="cargos-tabs-admin" id="cargosTabsAdmin"></div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-add-cargo" onclick="adicionarNovoCargo()">➕ Novo Cargo</button>
+                    <button class="btn-delete-cargo" onclick="excluirCargoAtual()">🗑️ Excluir Cargo</button>
+                </div>
             </div>
-            <div class="cargos-tabs-admin" id="cargosTabsAdmin"></div>
 
             <button type="button" class="btn-turno" onclick="alternarTurnoCargoAtual()">🔄 Avançar para 2º Turno (Deste Cargo)</button>
             <button type="button" class="btn-add-cand" onclick="adicionarCandidatoCargoAtual()">+ Adicionar Candidato para este Cargo</button>
 
             <form id="adminForm" onsubmit="event.preventDefault();">
                 <div class="global-box">
-                    <h3>Configurações do Cargo Selecionado (<span id="nomeCargoDisplay"></span>)</h3>
+                    <h3>Configurações do Cargo: <span id="nomeCargoDisplay" style="color: #0288d1;"></span></h3>
                     
-                    <label>Total de Eleitores Aptos para este Cargo:</label>
+                    <label>Total de Eleitores Aptos a Votar neste Cargo:</label>
                     <input type="number" id="totalEleitoresCargo" value="0" min="0">
                 </div>
 
-                <h3 style="margin-bottom: 12px; color: #0f172a;">Candidatos do Cargo</h3>
+                <h3 style="margin-bottom: 14px; color: #0f172a; font-size: 20px; font-weight: 800;">Candidatos do Cargo</h3>
                 <div id="listaCandidatos" class="candidatos-grid"></div>
 
                 <div class="global-box">
                     <h3>Votos Secundários do Cargo</h3>
-                    <label>Votos Brancos:</label>
-                    <input type="number" id="brancosCargo" value="0" min="0">
-                    <label>Votos Nulos:</label>
-                    <input type="number" id="nulosCargo" value="0" min="0">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                        <div>
+                            <label>Votos Brancos:</label>
+                            <input type="number" id="brancosCargo" value="0" min="0">
+                        </div>
+                        <div>
+                            <label>Votos Nulos:</label>
+                            <input type="number" id="nulosCargo" value="0" min="0">
+                        </div>
+                    </div>
                 </div>
 
                 <div class="chart-box-admin">
                     <h3>Evolução dos Votos (Gráfico do Cargo)</h3>
-                    <canvas id="graficoAdmin" style="width: 100%; height: 220px;"></canvas>
+                    <canvas id="graficoAdmin" style="width: 100%; height: 230px;"></canvas>
                 </div>
 
                 <button type="button" class="btn-save-master" onclick="salvarEMultipulicarVotos(true)">⚡ ATUALIZAR APURAÇÃO (LANÇAR VOTOS)</button>
@@ -218,7 +258,7 @@
                 salvarListaNoStorage();
                 transmitirParaPúblico(padrao);
             } else {
-                eleicaoAtivaId = ativaId || (eleicoes ? eleicoes[0].id : null);
+                eleicaoAtivaId = ativaId || (eleicoes ? eleicoes.id : null);
             }
 
             renderizarListaEleicoes();
@@ -255,7 +295,7 @@
                     <div class="eleicao-actions">
                         <button class="btn-action btn-live" onclick="definirComoAtiva('${e.id}')">${isTransmitindo ? '✓ Ao Vivo' : '🟢 Transmitir ao Vivo'}</button>
                         <button class="btn-action btn-edit" onclick="abrirEdicao('${e.id}')">⚙️ Lançar Votos</button>
-                        ${eleicoes.length > 1 ? `<button class="btn-action btn-delete" onclick="excluirEleicao('${e.id}')">🗑️</button>` : ''}
+                        ${eleicoes.length > 1 ? `<button class="btn-action btn-delete" onclick="excluirEleicao('${e.id}')">🗑️ Excluir</button>` : ''}
                     </div>
                 `;
                 container.appendChild(item);
@@ -306,8 +346,8 @@
             if (confirm('Deseja realmente excluir esta eleição?')) {
                 eleicoes = eleicoes.filter(e => e.id !== id);
                 if (eleicaoAtivaId === id && eleicoes.length > 0) {
-                    eleicaoAtivaId = eleicoes[0].id;
-                    transmitirParaPúblico(eleicoes[0]);
+                    eleicaoAtivaId = eleicoes.id;
+                    transmitirParaPúblico(eleicoes);
                 }
                 salvarListaNoStorage();
                 renderizarListaEleicoes();
@@ -321,7 +361,7 @@
         function getCargoAtual() {
             const eleicao = getEleicaoAtual();
             if (!eleicao || !eleicao.cargos) return null;
-            return eleicao.cargos.find(c => c.id === cargoAtivoId) || eleicao.cargos[0];
+            return eleicao.cargos.find(c => c.id === cargoAtivoId) || eleicao.cargos;
         }
 
         function abrirEdicao(id) {
@@ -335,7 +375,7 @@
                 }];
             }
 
-            cargoAtivoId = eleicao.cargos[0].id;
+            cargoAtivoId = eleicao.cargos.id;
 
             document.getElementById('viewLista').style.display = 'none';
             document.getElementById('viewDetalhes').style.display = 'block';
@@ -388,6 +428,25 @@
             cargoAtivoId = novoCargo.id;
             renderizarAbasCargos();
             carregarDadosCargoForm();
+        }
+
+        function excluirCargoAtual() {
+            const eleicao = getEleicaoAtual();
+            const cargo = getCargoAtual();
+            if (!eleicao || !cargo) return;
+
+            if (eleicao.cargos.length <= 1) {
+                alert('A eleição precisa ter pelo menos 1 cargo cadastrado.');
+                return;
+            }
+
+            if (confirm(`Deseja realmente excluir o cargo "${cargo.nome}" desta eleição?`)) {
+                eleicao.cargos = eleicao.cargos.filter(c => c.id !== cargoAtivoId);
+                cargoAtivoId = eleicao.cargos.id;
+                renderizarAbasCargos();
+                carregarDadosCargoForm();
+                salvarEMultipulicarVotos(false);
+            }
         }
 
         function carregarDadosCargoForm() {
@@ -446,32 +505,16 @@
                     <label>Total de Votos Acumulados:</label>
                     <input type="number" id="votos-cand-${index}" value="${cand.votos}" min="0">
 
-                    <!-- CAIXA DE ADICIONAR VOTOS DESTACADA E AMPLIADA -->
+                    <!-- CAIXA DE ADICIONAR VOTOS LIMPA E DESTACADA -->
                     <div class="increment-box-large">
                         <label>➕ Adicionar Votos neste Lançamento:</label>
-                        <div class="increment-row-large">
-                            <input type="number" id="add-votos-${index}" class="input-add-votos" placeholder="+ Qtd" min="1">
-                        </div>
-                        <div style="display: flex; gap: 4px;">
-                            <button type="button" class="btn-quick-add" onclick="somarRapido(${index}, 1)">+1</button>
-                            <button type="button" class="btn-quick-add" onclick="somarRapido(${index}, 5)">+5</button>
-                            <button type="button" class="btn-quick-add" onclick="somarRapido(${index}, 10)">+10</button>
-                        </div>
-                        <button type="button" class="btn-inc-add-large" onclick="processarSomarVotos()">+ Somar Todos os Votos</button>
+                        <input type="number" id="add-votos-${index}" class="input-add-votos" placeholder="+ Qtd de Votos" min="1">
                     </div>
                 `;
                 container.appendChild(box);
             });
 
             desenharGraficoAdmin(cargo.historico || []);
-        }
-
-        function somarRapido(index, qtd) {
-            const elAdd = document.getElementById(`add-votos-${index}`);
-            if (elAdd) {
-                let actual = parseInt(elAdd.value) || 0;
-                elAdd.value = actual + qtd;
-            }
         }
 
         function sincronizarCampos() {
@@ -496,13 +539,8 @@
             });
         }
 
-        function processarSomarVotos() {
-            sincronizarCampos();
-            renderizarFormularioCandidatos();
-        }
-
         function carregarEComprimirFoto(event, index) {
-            const file = event.target.files && event.target.files[0];
+            const file = event.target.files && event.target.files;
             if (!file) return;
 
             const reader = new FileReader();
@@ -661,7 +699,7 @@
             const ctx = canvas.getContext('2d');
             
             canvas.width = canvas.parentElement.clientWidth - 36 || 600;
-            canvas.height = 220;
+            canvas.height = 230;
 
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
