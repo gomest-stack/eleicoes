@@ -308,8 +308,8 @@
                         brancos: 0,
                         nulos: 0,
                         candidatos: [
-                            { id: 101, nome: 'Candidato A', foto: '', votos: 0 },
-                            { id: 102, nome: 'Candidato B', foto: '', votos: 0 }
+                            { id: 101, nome: 'Candidato 1', foto: '', votos: 0 },
+                            { id: 102, nome: 'Candidato 2', foto: '', votos: 0 }
                         ],
                         historico: []
                     }
@@ -490,8 +490,8 @@
                 brancos: 0,
                 nulos: 0,
                 candidatos: [
-                    { id: Date.now() + 1, nome: 'Candidato A', foto: '', votos: 0 },
-                    { id: Date.now() + 2, nome: 'Candidato B', foto: '', votos: 0 }
+                    { id: Date.now() + 1, nome: 'Candidato 1', foto: '', votos: 0 },
+                    { id: Date.now() + 2, nome: 'Candidato 2', foto: '', votos: 0 }
                 ],
                 historico: []
             };
@@ -586,16 +586,17 @@
                         ${temFoto 
                             ? `<img id="preview-${index}" src="${cand.foto}" class="preview-img-admin">` 
                             : `<div id="preview-${index}" class="preview-img-admin">👤</div>`}
-                        <span id="photo-status-${index}" class="photo-status">
-                            ${temFoto ? '✓ Foto salva' : 'Sem foto'}
+                        <span id="photo-status-${index}" class="photo-status" style="color: ${temFoto ? '#16a34a' : '#64748b'};">
+                            ${temFoto ? '✓ Foto carregada' : 'Sem foto'}
                         </span>
                     </div>
 
                     <label>Nome do Candidato:</label>
                     <input type="text" id="nome-cand-${index}" value="${cand.nome}">
                     
-                    <label>Foto (Arquivo):</label>
-                    <input type="file" accept="image/*" onchange="carregarEComprimirFoto(event, ${index})">
+                    <label>Foto do Candidato (Arquivo ou URL):</label>
+                    <input type="file" accept="image/*" style="margin-bottom: 6px;" onchange="carregarEComprimirFoto(event, ${index})">
+                    <input type="text" placeholder="Ou cole o link da foto (http...)" value="${cand.foto && !cand.foto.startsWith('data:') ? cand.foto : ''}" onchange="atualizarFotoUrl(event, ${index})">
 
                     <label>Total de Votos Acumulados:</label>
                     <input type="number" id="votos-cand-${index}" value="${cand.votos}" min="0">
@@ -636,8 +637,9 @@
         }
 
         function carregarEComprimirFoto(event, index) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
+            const files = event.target.files;
+            if (!files || files.length === 0) return;
+            const file = files[0];
 
             const reader = new FileReader();
             reader.onload = function(e) {
@@ -645,7 +647,7 @@
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
                     const ctx = canvas.getContext('2d');
-                    const maxDim = 120;
+                    const maxDim = 150;
 
                     let w = img.width;
                     let h = img.height;
@@ -659,10 +661,10 @@
                     canvas.height = h;
                     ctx.drawImage(img, 0, 0, w, h);
 
-                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.8);
                     sincronizarCampos();
                     const cargo = getCargoAtual();
-                    if (cargo && cargo.candidatos[index]) {
+                    if (cargo && cargo.candidatos && cargo.candidatos[index]) {
                         cargo.candidatos[index].foto = compressedBase64;
                     }
                     renderizarFormularioCandidatos();
@@ -670,6 +672,16 @@
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
+        }
+
+        function atualizarFotoUrl(event, index) {
+            const url = event.target.value.trim();
+            sincronizarCampos();
+            const cargo = getCargoAtual();
+            if (cargo && cargo.candidatos && cargo.candidatos[index]) {
+                cargo.candidatos[index].foto = url;
+            }
+            renderizarFormularioCandidatos();
         }
 
         function adicionarCandidatoCargoAtual() {
