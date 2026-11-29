@@ -200,6 +200,7 @@
                     cargos: [{
                         id: 'cargo_unico',
                         nome: 'Geral',
+                        vagas: 1,
                         turno: raw.turno || '1',
                         totalEleitores: raw.totalEleitores || 0,
                         brancos: raw.brancos || 0,
@@ -238,24 +239,27 @@
 
             const cargoAtivo = data.cargos.find(c => c.id === cargoSelecionadoId) || data.cargos[0];
             cargoSelecionadoId = cargoAtivo.id;
+            const numVagas = cargoAtivo.vagas || 1;
 
-            const temDoisTurnos = cargoAtivo.dados1Turno && (cargoAtivo.dados2Turno || cargoAtivo.turno === '2');
+            const temDoisTurnos = (numVagas === 1) && cargoAtivo.dados1Turno && (cargoAtivo.dados2Turno || cargoAtivo.turno === '2');
             if (!turnoSelecionadoView) {
                 turnoSelecionadoView = cargoAtivo.turno || '1';
             }
 
             const tabsBox = document.getElementById('tabsTurnoContainer');
-            if (temDoisTurnos || cargoAtivo.turno === '2') {
+            if (numVagas === 1 && (temDoisTurnos || cargoAtivo.turno === '2')) {
+                tabsBox.style.display = 'flex';
                 tabsBox.innerHTML = `
                     <button class="btn-tab ${turnoSelecionadoView === '1' ? 'active' : ''}" onclick="selecionarTurnoView('1')">1º Turno</button>
                     <button class="btn-tab ${turnoSelecionadoView === '2' ? 'active' : ''}" onclick="selecionarTurnoView('2')">2º Turno</button>
                 `;
             } else {
-                tabsBox.innerHTML = `<button class="btn-tab active">1º Turno</button>`;
+                tabsBox.style.display = 'flex';
+                tabsBox.innerHTML = `<button class="btn-tab active">${numVagas > 1 ? `\${numVagas} Vagas Disponíveis` : '1º Turno'}</button>`;
             }
 
             let dataset = cargoAtivo;
-            if (temDoisTurnos) {
+            if (numVagas === 1 && temDoisTurnos) {
                 dataset = (turnoSelecionadoView === '1') ? (cargoAtivo.dados1Turno || cargoAtivo) : (cargoAtivo.dados2Turno || cargoAtivo);
             }
 
@@ -270,8 +274,8 @@
                 statusPill.className = 'status-pill fechada-pill';
             }
 
-            document.getElementById('statsTitle').innerText = `Resumo da Votação - ${cargoAtivo.nome} (${turnoSelecionadoView}º Turno)`;
-            document.getElementById('chartTitle').innerText = `Evolução dos Votos - ${cargoAtivo.nome} (${turnoSelecionadoView}º Turno)`;
+            document.getElementById('statsTitle').innerText = `Resumo da Votação - ${cargoAtivo.nome} (${numVagas > 1 ? `\\({numVagas} Vagas` : `\\){turnoSelecionadoView}º Turno`})`;
+            document.getElementById('chartTitle').innerText = `Evolução dos Votos - ${cargoAtivo.nome}`;
 
             const totalEleitores = dataset.totalEleitores || 0;
             const candidatos = (dataset.candidatos || []).slice();
@@ -296,7 +300,7 @@
             const primeiroVotos = candidatos.length > 0 ? (candidatos[0].votos || 0) : 0;
             const alguemEleito1Turno = totalValidos > 0 && primeiroVotos > (totalValidos / 2);
 
-            atualizarProjecaoMatematica(votacaoAberta, turnoSelecionadoView, candidatos, totalValidos, totalEleitores, totalGeral, alguemEleito1Turno, cargoAtivo.turno, data.status);
+            atualizarProjecaoMatematica(votacaoAberta, turnoSelecionadoView, candidatos, totalValidos, totalEleitores, totalGeral, alguemEleito1Turno, cargoAtivo.turno, data.status, numVagas);
 
             let html = '';
             candidatos.forEach((c, index) => {
@@ -304,21 +308,42 @@
                 const pctValidos = totalValidos > 0 ? ((votosCand / totalValidos) * 100).toFixed(2) : '0.00';
                 
                 let badgeStatus = '';
-                if (data.status === 'FECHADA' || cargoAtivo.turno !== turnoSelecionadoView) {
-                    if (turnoSelecionadoView === '1') {
-                        if (alguemEleito1Turno) {
-                            badgeStatus = (index === 0) 
-                                ? '<div class="badge-eleito">ELEITO NO 1º TURNO</div>' 
-                                : '<div class="badge-nao-eleito">NÃO ELEITO</div>';
+                if (numVagas === 1) {
+                    if (data.status === 'FECHADA' || cargoAtivo.turno !== turnoSelecionadoView) {
+                        if (turnoSelecionadoView === '1') {
+                            if (alguemEleito1Turno) {
+                                badgeStatus = (index === 0) 
+                                    ? '<div class="badge-eleito">ELEITO NO 1º TURNO</div>' 
+                                    : '<div class="badge-nao-eleito">NÃO ELEITO</div>';
+                            } else {
+                                badgeStatus = (index === 0 || index === 1) 
+                                    ? '<div class="badge-2turno">CLASSIFICADO P/ 2º TURNO</div>' 
+                                    : '<div class="badge-nao-eleito">NÃO ELEITO</div>';
+                            }
                         } else {
-                            badgeStatus = (index === 0 || index === 1) 
-                                ? '<div class="badge-2turno">CLASSIFICADO P/ 2º TURNO</div>' 
+                            badgeStatus = (index === 0 && totalValidos > 0) 
+                                ? '<div class="badge-eleito">ELEITO</div>' 
                                 : '<div class="badge-nao-eleito">NÃO ELEITO</div>';
                         }
                     } else {
-                        badgeStatus = (index === 0 && totalValidos > 0) 
-                            ? '<div class="badge-eleito">ELEITO</div>' 
-                            : '<div class="badge-nao-eleito">NÃO ELEITO</div>';
+                        if (index === 0 && totalValidos > 0) {
+                            badgeStatus = '<div class="badge-2turno" style="background:#047857;">LÍDER PROVISÓRIO</div>';
+                        }
+                    }
+                } else {
+                    // Eleição Proporcional / Múltiplas Vagas
+                    if (data.status === 'FECHADA') {
+                        if (index < numVagas && votosCand > 0) {
+                            badgeStatus = '<div class="badge-eleito">ELEITO (Titular)</div>';
+                        } else {
+                            badgeStatus = '<div class="badge-nao-eleito">SUPLENTE / NÃO ELEITO</div>';
+                        }
+                    } else {
+                        if (index < numVagas) {
+                            badgeStatus = '<div class="badge-2turno" style="background:#047857;">DENTRO DAS VAGAS</div>';
+                        } else {
+                            badgeStatus = '<div class="badge-nao-eleito">FORA DAS VAGAS</div>';
+                        }
                     }
                 }
 
@@ -328,10 +353,10 @@
                     <div class="cand-card">
                         <div class="cand-row">
                             <div class="cand-left">
-                                <div class="rank-badge ${index === 0 ? 'top-rank' : ''}">${index + 1}º</div>
+                                <div class="rank-badge ${index < numVagas ? 'top-rank' : ''}">${index + 1}º</div>
                                 <div class="cand-photo-wrap">
                                     ${fotoUrl 
-                                        ? `<img src="${fotoUrl}" class="cand-photo" alt="${c.nome}">` 
+                                        ? `<img src="\\({fotoUrl}" class="cand-photo" alt="\\){c.nome}">` 
                                         : `<div class="cand-photo">👤</div>`}
                                 </div>
                                 <div class="cand-details">
@@ -355,53 +380,79 @@
             desenharGrafico(dataset.historico || []);
         }
 
-        function atualizarProjecaoMatematica(aberta, turnoView, candidatos, totalValidos, totalEleitores, totalGeral, alguemEleito1Turno, turnoAtualCargo, statusGlobal) {
+        function atualizarProjecaoMatematica(aberta, turnoView, candidatos, totalValidos, totalEleitores, totalGeral, alguemEleito1Turno, turnoAtualCargo, statusGlobal, numVagas) {
             const el = document.getElementById('projecaoTexto');
             if (!candidatos || candidatos.length === 0 || totalValidos === 0) {
                 el.innerHTML = "Aguardando o lançamento dos primeiros votos para este cargo...";
                 return;
             }
 
-            const lider = candidatos[0];
-            const segundo = candidatos.length > 1 ? candidatos[1] : null;
-            const diff = segundo ? (lider.votos - segundo.votos) : lider.votos;
-            const pctLider = ((lider.votos / totalValidos) * 100).toFixed(2).replace('.', ',');
-
             const votosRestantes = Math.max(0, totalEleitores - totalGeral);
 
-            const segundoPodeUltrapassar = segundo ? ((segundo.votos + votosRestantes) > lider.votos) : false;
-            const liderMatematicamenteDefinido = !segundoPodeUltrapassar && totalEleitores > 0;
+            if (numVagas === 1) {
+                const lider = candidatos[0];
+                const segundo = candidatos.length > 1 ? candidatos[1] : null;
+                const diff = segundo ? (lider.votos - segundo.votos) : lider.votos;
+                const pctLider = ((lider.votos / totalValidos) * 100).toFixed(2).replace('.', ',');
+                const maioriaAbsoluta = Math.floor(totalValidos / 2) + 1;
 
-            const maioriaAbsoluta = Math.floor(totalValidos / 2) + 1;
-            const maxVotosPossiveisLider = lider.votos + votosRestantes;
-            const podeTerVencedor1Turno = maxVotosPossiveisLider >= maioriaAbsoluta;
+                let liderMatematicamenteDefinido = false;
+                if (segundo) {
+                    liderMatematicamenteDefinido = (segundo.votos + votosRestantes) < lider.votos;
+                } else {
+                    liderMatematicamenteDefinido = totalEleitores > 0;
+                }
 
-            if (aberta && turnoView === turnoAtualCargo) {
-                if (turnoView === '1') {
-                    if (liderMatematicamenteDefinido || lider.votos >= maioriaAbsoluta) {
-                        el.innerHTML = `🧮 <strong>ELEIÇÃO MATEMATICAMENTE DEFINIDA:</strong> <strong>${lider.nome}</strong> (${pctLider}%) não pode mais ser alcançado pelos demais concorrentes. Vantagem de <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong>.`;
-                    } else if (!podeTerVencedor1Turno && candidatos.length > 2) {
-                        el.innerHTML = `🔄 <strong>MATEMATICAMENTE CONFIRMADO 2º TURNO:</strong> Nenhum candidato pode atingir a maioria absoluta no 1º Turno. <strong>${lider.nome}</strong> lidera com <strong>${pctLider}%</strong> das intenções.`;
+                if (aberta && turnoView === turnoAtualCargo) {
+                    if (turnoView === '1') {
+                        if (liderMatematicamenteDefinido) {
+                            el.innerHTML = `🧮 <strong>ELEIÇÃO MATEMATICAMENTE DEFINIDA:</strong> <strong>${lider.nome}</strong> (${pctLider}%) não pode mais ser alcançado pelos demais concorrentes. Vantagem de <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong> e restam apenas <strong>${votosRestantes.toLocaleString('pt-BR')} eleitores</strong> a votar.`;
+                        } else {
+                            const falta1Turno = Math.max(0, maioriaAbsoluta - lider.votos);
+                            el.innerHTML = `📈 <strong>${lider.nome}</strong> lidera com <strong>${pctLider}%</strong> (${diff.toLocaleString('pt-BR')} voto(s) à frente de ${segundo ? segundo.nome : 'demais'}). Faltam <strong>${falta1Turno.toLocaleString('pt-BR')} voto(s)</strong> para a maioria absoluta. Restam <strong>${votosRestantes.toLocaleString('pt-BR')} eleitores</strong> a votar.`;
+                        }
                     } else {
-                        const falta1Turno = Math.max(0, maioriaAbsoluta - lider.votos);
-                        el.innerHTML = `📈 <strong>${lider.nome}</strong> lidera com <strong>${pctLider}%</strong> (${diff.toLocaleString('pt-BR')} voto(s) à frente de ${segundo ? segundo.nome : 'demais'}). Faltam <strong>${falta1Turno.toLocaleString('pt-BR')} voto(s)</strong> para a maioria absoluta. Restam <strong>${votosRestantes.toLocaleString('pt-BR')} eleitores</strong> a votar.`;
+                        if (liderMatematicamenteDefinido) {
+                            el.innerHTML = `🧮 <strong>2º TURNO MATEMATICAMENTE DEFINIDO:</strong> <strong>${lider.nome}</strong> (${pctLider}%) abriu vantagem irreversível de <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong> sobre <strong>${segundo ? segundo.nome : 'adversário'}</strong>. Restam apenas <strong>${votosRestantes.toLocaleString('pt-BR')} eleitores</strong> a votar.`;
+                        } else {
+                            el.innerHTML = `⚔️ Disputa do 2º Turno: <strong>${lider.nome}</strong> lidera com <strong>${pctLider}%</strong> das intenções. Vantagem de <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong>. Restam <strong>${votosRestantes.toLocaleString('pt-BR')} eleitores</strong>.`;
+                        }
                     }
                 } else {
-                    if (liderMatematicamenteDefinido) {
-                        el.innerHTML = `🧮 <strong>2º TURNO MATEMATICAMENTE DEFINIDO:</strong> <strong>${lider.nome}</strong> (${pctLider}%) abriu vantagem irreversível de <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong> sobre <strong>${segundo ? segundo.nome : 'adversário'}</strong>.`;
+                    if (turnoView === '1') {
+                        if (alguemEleito1Turno) {
+                            el.innerHTML = `🥇 <strong>RESULTADO FINAL DO 1º TURNO:</strong> <strong>${lider.nome}</strong> foi eleito no 1º Turno com <strong>${pctLider}%</strong> dos votos válidos (${lider.votos.toLocaleString('pt-BR')} votos). Vantagem final de <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong>.`;
+                        } else {
+                            el.innerHTML = `🔄 <strong>1º TURNO CONCLUÍDO:</strong> Votação direcionada para o 2º Turno entre <strong>${lider.nome}</strong> e <strong>${segundo ? segundo.nome : '2º Colocado'}</strong>. Diferença: <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong>.`;
+                        }
                     } else {
-                        el.innerHTML = `⚔️ Disputa do 2º Turno: <strong>${lider.nome}</strong> lidera com <strong>${pctLider}%</strong> das intenções. Vantagem de <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong>. Restam <strong>${votosRestantes.toLocaleString('pt-BR')} eleitores</strong>.`;
+                        el.innerHTML = `🥇 <strong>RESULTADO FINAL DO 2º TURNO:</strong> <strong>${lider.nome}</strong> é o vencedor oficial com <strong>${pctLider}%</strong> dos votos válidos (${lider.votos.toLocaleString('pt-BR')} votos). Vitória confirmada por <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong>!`;
                     }
                 }
             } else {
-                if (turnoView === '1') {
-                    if (alguemEleito1Turno) {
-                        el.innerHTML = `🥇 <strong>RESULTADO FINAL DO 1º TURNO:</strong> <strong>${lider.nome}</strong> foi eleito no 1º Turno com <strong>${pctLider}%</strong> dos votos válidos (${lider.votos.toLocaleString('pt-BR')} votos). Vantagem final de <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong>.`;
+                // Lógica de Múltiplas Vagas (Proporcional / Conselhos)
+                const corteIdx = numVagas - 1;
+                const ultimoNaZona = candidatos.length > corteIdx ? candidatos[corteIdx] : candidatos[candidatos.length - 1];
+                const primeiroForaZona = candidatos.length > numVagas ? candidatos[numVagas] : null;
+
+                let vagasMatematicamenteDefinidas = false;
+                if (primeiroForaZona && ultimoNaZona) {
+                    vagasMatematicamenteDefinidas = (primeiroForaZona.votos + votosRestantes) < ultimoNaZona.votos;
+                } else if (candidatos.length <= numVagas && totalEleitores > 0) {
+                    vagasMatematicamenteDefinidas = true;
+                }
+
+                const qtdEleitosAgora = Math.min(candidatos.length, numVagas);
+
+                if (aberta) {
+                    if (vagasMatematicamenteDefinidas) {
+                        el.innerHTML = `🧮 <strong>VAGAS MATEMATICAMENTE DEFINIDAS:</strong> As <strong>${numVagas} vagas</strong> estão matematicamente consolidadas! O 1º fora da zona (${primeiroForaZona ? primeiroForaZona.nome : 'N/A'}) mesmo se levasse 100% dos <strong>${votosRestantes.toLocaleString('pt-BR')} eleitores restantes</strong> não alcançaria a pontuação do ${numVagas}º colocado (${ultimoNaZona.nome}).`;
                     } else {
-                        el.innerHTML = `🔄 <strong>1º TURNO CONCLUÍDO:</strong> Votação direcionada para o 2º Turno entre <strong>${lider.nome}</strong> e <strong>${segundo ? segundo.nome : '2º Colocado'}</strong>. Diferença: <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong>.`;
+                        const diffCorte = primeiroForaZona ? (ultimoNaZona.votos - primeiroForaZona.votos) : ultimoNaZona.votos;
+                        el.innerHTML = `🏆 <strong>DISPUTA POR ${numVagas} VAGAS:</strong> A linha de corte da ${numVagas}ª vaga está com <strong>${ultimoNaZona.nome}</strong> (${ultimoNaZona.votos.toLocaleString('pt-BR')} votos). Diferença para o 1º fora da vaga (${primeiroForaZona ? primeiroForaZona.nome : 'N/A'}): <strong>${diffCorte.toLocaleString('pt-BR')} voto(s)</strong>. Restam <strong>${votosRestantes.toLocaleString('pt-BR')} eleitores</strong>.`;
                     }
                 } else {
-                    el.innerHTML = `🥇 <strong>RESULTADO FINAL DO 2º TURNO:</strong> <strong>${lider.nome}</strong> é o vencedor oficial com <strong>${pctLider}%</strong> dos votos válidos (${lider.votos.toLocaleString('pt-BR')} votos). Vitória confirmada por <strong>${diff.toLocaleString('pt-BR')} voto(s)</strong>!`;
+                    el.innerHTML = `🥇 <strong>RESULTADO FINAL (${numVagas} VAGAS PREENCHIDAS):</strong> Apuração encerrada. Os <strong>${qtdEleitosAgora} primeiros colocados</strong> foram declarados eleitos titulares para o cargo.`;
                 }
             }
         }
