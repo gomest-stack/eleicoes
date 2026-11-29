@@ -67,7 +67,7 @@
         .rank-badge { font-size: 18px; font-weight: 800; color: #64748b; background: #f1f5f9; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .top-rank { background: #081d38; color: #ffffff; }
 
-        .cand-photo-wrap { position: relative; }
+        .cand-photo-wrap { position: relative; width: 76px; height: 76px; }
         .cand-photo { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 3px solid #0288d1; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 34px; color: #64748b; }
         
         .cand-details { display: flex; flex-direction: column; gap: 6px; }
@@ -96,12 +96,6 @@
 
         .chart-card { background: #ffffff; border-radius: 16px; padding: 22px; border: 1px solid #e2e8f0; margin-top: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
         .chart-card h3 { font-size: 16px; font-weight: 800; color: #081d38; margin-bottom: 16px; text-align: center; text-transform: uppercase; }
-
-        @media print {
-            body { background: white; padding: 0; }
-            .tse-header { background: #081d38 !important; color: white !important; }
-            .container { max-width: 100%; }
-        }
     </style>
 </head>
 <body>
@@ -255,7 +249,7 @@
                 `;
             } else {
                 tabsBox.style.display = 'flex';
-                tabsBox.innerHTML = `<button class="btn-tab active">${numVagas > 1 ? `\${numVagas} Vagas Disponíveis` : '1º Turno'}</button>`;
+                tabsBox.innerHTML = `<button class="btn-tab active">${numVagas > 1 ? `${numVagas} Vagas Disponíveis` : '1º Turno'}</button>`;
             }
 
             let dataset = cargoAtivo;
@@ -274,7 +268,7 @@
                 statusPill.className = 'status-pill fechada-pill';
             }
 
-            document.getElementById('statsTitle').innerText = `Resumo da Votação - ${cargoAtivo.nome} (${numVagas > 1 ? `\\({numVagas} Vagas` : `\\){turnoSelecionadoView}º Turno`})`;
+            document.getElementById('statsTitle').innerText = `Resumo da Votação - ${cargoAtivo.nome} (${numVagas > 1 ? `${numVagas} Vagas` : `${turnoSelecionadoView}º Turno`})`;
             document.getElementById('chartTitle').innerText = `Evolução dos Votos - ${cargoAtivo.nome}`;
 
             const totalEleitores = dataset.totalEleitores || 0;
@@ -355,7 +349,7 @@
                                 <div class="rank-badge ${index < numVagas ? 'top-rank' : ''}">${index + 1}º</div>
                                 <div class="cand-photo-wrap">
                                     ${fotoUrl 
-                                        ? `<img src="\\({fotoUrl}" class="cand-photo" alt="\\){c.nome}">` 
+                                        ? `<img src="${fotoUrl}" class="cand-photo" alt="${c.nome}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="cand-photo" style="display:none;">👤</div>` 
                                         : `<div class="cand-photo">👤</div>`}
                                 </div>
                                 <div class="cand-details">
@@ -473,7 +467,6 @@
                 return;
             }
 
-            // Usar EXCLUSIVAMENTE os candidatos atuais cadastrados no cargo
             const nomesCandidatos = (candidatosAtuais || []).map(c => c.nome);
             if (nomesCandidatos.length === 0) return;
 
