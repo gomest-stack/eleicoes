@@ -333,12 +333,21 @@
         }
 
         function salvarListaNoStorage() {
-            localStorage.setItem('listaEleicoes', JSON.stringify(eleicoes));
-            localStorage.setItem('eleicaoAtivaId', eleicaoAtivaId);
+            try {
+                localStorage.setItem('listaEleicoes', JSON.stringify(eleicoes));
+                localStorage.setItem('eleicaoAtivaId', eleicaoAtivaId);
+            } catch(e) {
+                console.error("Erro ao salvar no localStorage:", e);
+                alert("Atenção: O limite de armazenamento do navegador foi atingido. Tente usar fotos por link de URL.");
+            }
         }
 
         function transmitirParaPublico(eleicao) {
-            localStorage.setItem('dadosApuracao', JSON.stringify(eleicao));
+            try {
+                localStorage.setItem('dadosApuracao', JSON.stringify(eleicao));
+            } catch(e) {
+                console.error("Erro ao transmitir para a tela pública:", e);
+            }
         }
 
         function renderizarListaEleicoes() {
@@ -584,22 +593,24 @@
                     
                     <div class="photo-center">
                         ${temFoto 
-                            ? `<img id="preview-${index}" src="${cand.foto}" class="preview-img-admin">` 
+                            ? `<img id="preview-${index}" src="${cand.foto}" class="preview-img-admin" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="preview-img-admin" style="display:none;">👤</div>` 
                             : `<div id="preview-${index}" class="preview-img-admin">👤</div>`}
                         <span id="photo-status-${index}" class="photo-status" style="color: ${temFoto ? '#16a34a' : '#64748b'};">
-                            ${temFoto ? '✓ Foto carregada' : 'Sem foto'}
+                            ${temFoto ? '✓ Foto OK (Transmitida)' : 'Sem foto'}
                         </span>
                     </div>
 
                     <label>Nome do Candidato:</label>
-                    <input type="text" id="nome-cand-${index}" value="${cand.nome}">
+                    <input type="text" id="nome-cand-${index}" value="${cand.nome}" onchange="sincronizarCamposEEnviar()">
                     
-                    <label>Foto do Candidato (Arquivo ou URL):</label>
+                    <label>Foto do Candidato (Arquivo do Computador/Celular):</label>
                     <input type="file" accept="image/*" style="margin-bottom: 6px;" onchange="carregarEComprimirFoto(event, ${index})">
-                    <input type="text" placeholder="Ou cole o link da foto (http...)" value="${cand.foto && !cand.foto.startsWith('data:') ? cand.foto : ''}" onchange="atualizarFotoUrl(event, ${index})">
+                    
+                    <label>Ou Cole a URL da Foto (https://...):</label>
+                    <input type="text" placeholder="Cole o link de imagem da internet" value="${cand.foto && !cand.foto.startsWith('data:') ? cand.foto : ''}" onchange="atualizarFotoUrl(event, ${index})">
 
                     <label>Total de Votos Acumulados:</label>
-                    <input type="number" id="votos-cand-${index}" value="${cand.votos}" min="0">
+                    <input type="number" id="votos-cand-${index}" value="${cand.votos}" min="0" onchange="sincronizarCamposEEnviar()">
 
                     <div class="increment-box-large">
                         <label>➕ Adicionar Votos neste Lançamento:</label>
@@ -636,6 +647,15 @@
             });
         }
 
+        function sincronizarCamposEEnviar() {
+            sincronizarCampos();
+            salvarListaNoStorage();
+            const eleicao = getEleicaoAtual();
+            if (eleicao && eleicao.id === eleicaoAtivaId) {
+                transmitirParaPublico(eleicao);
+            }
+        }
+
         function carregarEComprimirFoto(event, index) {
             const files = event.target.files;
             if (!files || files.length === 0) return;
@@ -647,8 +667,9 @@
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
                     const ctx = canvas.getContext('2d');
-                    const maxDim = 150;
-
+                    
+                    // Compressão otimizada para foto circular de 100px (~5KB)
+                    const maxDim = 100;
                     let w = img.width;
                     let h = img.height;
                     if (w > h) {
@@ -661,12 +682,14 @@
                     canvas.height = h;
                     ctx.drawImage(img, 0, 0, w, h);
 
-                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.8);
-                    sincronizarCampos();
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.55);
+                    
                     const cargo = getCargoAtual();
                     if (cargo && cargo.candidatos && cargo.candidatos[index]) {
                         cargo.candidatos[index].foto = compressedBase64;
                     }
+                    
+                    sincronizarCamposEEnviar();
                     renderizarFormularioCandidatos();
                 };
                 img.src = e.target.result;
@@ -676,11 +699,11 @@
 
         function atualizarFotoUrl(event, index) {
             const url = event.target.value.trim();
-            sincronizarCampos();
             const cargo = getCargoAtual();
             if (cargo && cargo.candidatos && cargo.candidatos[index]) {
                 cargo.candidatos[index].foto = url;
             }
+            sincronizarCamposEEnviar();
             renderizarFormularioCandidatos();
         }
 
@@ -689,6 +712,7 @@
             const cargo = getCargoAtual();
             if (cargo) {
                 cargo.candidatos.push({ id: Date.now(), nome: `Candidato ${cargo.candidatos.length + 1}`, foto: '', votos: 0 });
+                sincronizarCamposEEnviar();
                 renderizarFormularioCandidatos();
             }
         }
@@ -698,6 +722,7 @@
             const cargo = getCargoAtual();
             if (cargo) {
                 cargo.candidatos.splice(index, 1);
+                sincronizarCamposEEnviar();
                 renderizarFormularioCandidatos();
             }
         }
