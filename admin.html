@@ -608,7 +608,7 @@
                 container.appendChild(box);
             });
 
-            desenharGraficoAdmin(cargo.historico || []);
+            desenharGraficoAdmin(cargo.historico || [], cargo.candidatos || []);
         }
 
         function sincronizarCampos() {
@@ -942,7 +942,7 @@
             }, 1000);
         }
 
-        function desenharGraficoAdmin(historico) {
+        function desenharGraficoAdmin(historico, candidatosAtuais) {
             const canvas = document.getElementById('graficoAdmin');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
@@ -960,13 +960,7 @@
                 return;
             }
 
-            const candidatosSet = new Set();
-            historico.forEach(h => {
-                if (h.votosPorCand) {
-                    Object.keys(h.votosPorCand).forEach(nome => candidatosSet.add(nome));
-                }
-            });
-            const nomesCandidatos = Array.from(candidatosSet);
+            const nomesCandidatos = (candidatosAtuais || []).map(c => c.nome);
             if (nomesCandidatos.length === 0) return;
 
             const cores = ['#0288d1', '#dc2626', '#16a34a', '#d97706', '#9333ea', '#0891b2', '#e11d48'];
@@ -974,7 +968,8 @@
             let maxVotos = 1;
             historico.forEach(h => {
                 if (h.votosPorCand) {
-                    Object.values(h.votosPorCand).forEach(v => {
+                    nomesCandidatos.forEach(nome => {
+                        const v = h.votosPorCand[nome] || 0;
                         if (v > maxVotos) maxVotos = v;
                     });
                 }
