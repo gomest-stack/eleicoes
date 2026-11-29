@@ -331,7 +331,6 @@
                         }
                     }
                 } else {
-                    // Eleição Proporcional / Múltiplas Vagas
                     if (data.status === 'FECHADA') {
                         if (index < numVagas && votosCand > 0) {
                             badgeStatus = '<div class="badge-eleito">ELEITO (Titular)</div>';
@@ -377,7 +376,7 @@
             });
 
             document.getElementById('candidatosContainer').innerHTML = html;
-            desenharGrafico(dataset.historico || []);
+            desenharGrafico(dataset.historico || [], candidatos);
         }
 
         function atualizarProjecaoMatematica(aberta, turnoView, candidatos, totalValidos, totalEleitores, totalGeral, alguemEleito1Turno, turnoAtualCargo, statusGlobal, numVagas) {
@@ -430,7 +429,6 @@
                     }
                 }
             } else {
-                // Lógica de Múltiplas Vagas (Proporcional / Conselhos)
                 const corteIdx = numVagas - 1;
                 const ultimoNaZona = candidatos.length > corteIdx ? candidatos[corteIdx] : candidatos[candidatos.length - 1];
                 const primeiroForaZona = candidatos.length > numVagas ? candidatos[numVagas] : null;
@@ -457,7 +455,7 @@
             }
         }
 
-        function desenharGrafico(historico) {
+        function desenharGrafico(historico, candidatosAtuais) {
             const canvas = document.getElementById('graficoEvolucao');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
@@ -475,13 +473,8 @@
                 return;
             }
 
-            const candidatosSet = new Set();
-            historico.forEach(h => {
-                if (h.votosPorCand) {
-                    Object.keys(h.votosPorCand).forEach(nome => candidatosSet.add(nome));
-                }
-            });
-            const nomesCandidatos = Array.from(candidatosSet);
+            // Usar EXCLUSIVAMENTE os candidatos atuais cadastrados no cargo
+            const nomesCandidatos = (candidatosAtuais || []).map(c => c.nome);
             if (nomesCandidatos.length === 0) return;
 
             const cores = ['#0288d1', '#dc2626', '#16a34a', '#d97706', '#9333ea', '#0891b2', '#e11d48'];
@@ -489,7 +482,8 @@
             let maxVotos = 1;
             historico.forEach(h => {
                 if (h.votosPorCand) {
-                    Object.values(h.votosPorCand).forEach(v => {
+                    nomesCandidatos.forEach(nome => {
+                        const v = h.votosPorCand[nome] || 0;
                         if (v > maxVotos) maxVotos = v;
                     });
                 }
