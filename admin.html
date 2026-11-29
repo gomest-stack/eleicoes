@@ -58,6 +58,7 @@
             letter-spacing: 0.5px;
         }
         .btn-print { background-color: #475569; color: white; width: 100%; margin-top: 12px; font-size: 16px; padding: 14px; }
+        .btn-ata { background-color: #081d38; color: #fbbf24; width: 100%; margin-top: 12px; font-size: 16px; padding: 16px; border: 2px solid #f59e0b; }
 
         .candidatos-grid {
             display: grid;
@@ -85,7 +86,7 @@
 
         label { display: block; margin-top: 8px; margin-bottom: 6px; font-size: 13px; color: #334155; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
         
-        input[type="number"], input[type="text"], input[type="file"] { 
+        input[type="number"], input[type="text"], input[type="file"], select { 
             width: 100%; 
             padding: 14px; 
             border-radius: 10px; 
@@ -95,7 +96,7 @@
             font-size: 16px; 
             font-weight: 700;
         }
-        input[type="number"]:focus, input[type="text"]:focus {
+        input[type="number"]:focus, input[type="text"]:focus, select:focus {
             border-color: #0288d1;
             outline: none;
             box-shadow: 0 0 0 3px rgba(2, 136, 209, 0.15);
@@ -131,18 +132,49 @@
         .chart-box-admin { background: #f8fafc; padding: 22px; border-radius: 16px; border: 2px solid #e2e8f0; margin-top: 24px; }
         .chart-box-admin h3 { font-size: 16px; color: #0f172a; margin-bottom: 14px; text-align: center; font-weight: 800; text-transform: uppercase; }
 
+        /* ESTILOS DA ATA OFICIAL DE IMPRESSÃO */
+        #ataImpressaoContainer { display: none; }
+        .ata-documento { background: #ffffff; padding: 30px; font-family: 'Segoe UI', Arial, sans-serif; color: #000000; }
+        .ata-header { text-align: center; margin-bottom: 20px; }
+        .ata-header h2 { font-size: 22px; color: #081d38; margin-bottom: 8px; text-transform: uppercase; }
+        .ata-header p { font-size: 14px; color: #334155; margin: 4px 0; }
+        .ata-divider { border: 0; border-top: 2px solid #081d38; margin: 15px 0; }
+        .ata-secao-cargo { margin-bottom: 30px; page-break-inside: avoid; }
+        .ata-secao-cargo h3 { font-size: 18px; color: #081d38; margin-bottom: 10px; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+        .ata-tabela-resumo, .ata-tabela-candidatos { width: 100%; border-collapse: collapse; margin: 12px 0 20px 0; }
+        .ata-tabela-resumo th, .ata-tabela-resumo td, .ata-tabela-candidatos th, .ata-tabela-candidatos td { border: 1px solid #cbd5e1; padding: 8px 12px; text-align: left; font-size: 13px; }
+        .ata-tabela-resumo th, .ata-tabela-candidatos th { background-color: #f1f5f9; font-weight: bold; color: #0f172a; }
+        .tr-eleito { background-color: #f0fdf4; font-weight: bold; }
+        .ata-lista-historico { font-size: 13px; line-height: 1.6; padding-left: 20px; color: #1e293b; }
+        .ata-assinaturas { margin-top: 40px; page-break-inside: avoid; }
+        .ata-assinaturas h4 { text-align: center; margin-bottom: 30px; font-size: 15px; text-transform: uppercase; }
+        .assinaturas-grid { display: flex; justify-content: space-around; margin-top: 50px; gap: 20px; text-align: center; }
+        .linha-assinatura { border-top: 1px solid #000; padding-top: 6px; font-size: 12px; font-weight: bold; flex: 1; }
+
         @media print {
-            body { background: white; padding: 0; }
-            .admin-card { border: none; box-shadow: none; max-width: 100%; width: 100%; padding: 0; }
-            .control-btns, .btn-add-cand, .btn-save-master, .btn-print, .btn-turno, input[type="file"], .btn-remove, .increment-box-large, .btn-back, .cargos-bar-admin { display: none !important; }
-            input { border: none !important; background: transparent !important; font-weight: bold; font-size: 18px !important; }
-            .cand-card-admin { border: 1px solid #cbd5e1 !important; page-break-inside: avoid; }
+            body.modo-impressao-ata .admin-card { display: none !important; }
+            body.modo-impressao-ata #ataImpressaoContainer { display: block !important; }
+            
+            body:not(.modo-impressao-ata) { background: white; padding: 0; }
+            body:not(.modo-impressao-ata) .admin-card { border: none; box-shadow: none; max-width: 100%; width: 100%; padding: 0; }
+            body:not(.modo-impressao-ata) .control-btns, 
+            body:not(.modo-impressao-ata) .btn-add-cand, 
+            body:not(.modo-impressao-ata) .btn-save-master, 
+            body:not(.modo-impressao-ata) .btn-print, 
+            body:not(.modo-impressao-ata) .btn-ata, 
+            body:not(.modo-impressao-ata) .btn-turno, 
+            body:not(.modo-impressao-ata) input[type="file"], 
+            body:not(.modo-impressao-ata) .btn-remove, 
+            body:not(.modo-impressao-ata) .increment-box-large, 
+            body:not(.modo-impressao-ata) .btn-back, 
+            body:not(.modo-impressao-ata) .cargos-bar-admin { display: none !important; }
+            body:not(.modo-impressao-ata) input, body:not(.modo-impressao-ata) select { border: none !important; background: transparent !important; font-weight: bold; font-size: 18px !important; }
+            body:not(.modo-impressao-ata) .cand-card-admin { border: 1px solid #cbd5e1 !important; page-break-inside: avoid; }
         }
     </style>
 </head>
 <body>
     <div class="admin-card">
-        <!-- VISTA 1: LISTA DE ELEIÇÕES -->
         <div id="viewLista">
             <div class="header-title">
                 <h1>📁 Gerenciador de Eleições</h1>
@@ -154,7 +186,6 @@
             <div id="listaEleicoesContainer"></div>
         </div>
 
-        <!-- VISTA 2: EDICAO E LANCAMENTO DA ELEICAO SELECIONADA -->
         <div id="viewDetalhes" style="display: none;">
             <div class="header-title">
                 <button class="btn-back" onclick="voltarParaLista()">← Voltar para Lista</button>
@@ -168,7 +199,6 @@
                 <button class="btn-close" onclick="setStatus('FECHADA')">Encerrar Votação Geral</button>
             </div>
 
-            <!-- GERENCIADOR DE CARGOS -->
             <div class="cargos-bar-admin">
                 <div class="cargos-tabs-admin" id="cargosTabsAdmin"></div>
                 <div style="display: flex; gap: 8px;">
@@ -177,15 +207,30 @@
                 </div>
             </div>
 
-            <button type="button" class="btn-turno" onclick="alternarTurnoCargoAtual()">🔄 Avançar para 2º Turno (Deste Cargo)</button>
+            <button type="button" id="btnAvancarTurno" class="btn-turno" onclick="alternarTurnoCargoAtual()">🔄 Avançar para 2º Turno (Deste Cargo)</button>
             <button type="button" class="btn-add-cand" onclick="adicionarCandidatoCargoAtual()">+ Adicionar Candidato para este Cargo</button>
 
             <form id="adminForm" onsubmit="event.preventDefault();">
                 <div class="global-box">
                     <h3>Configurações do Cargo: <span id="nomeCargoDisplay" style="color: #0288d1;"></span></h3>
                     
-                    <label>Total de Eleitores Aptos a Votar neste Cargo:</label>
-                    <input type="number" id="totalEleitoresCargo" value="0" min="0">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 12px;">
+                        <div>
+                            <label>Modalidade de Vagas:</label>
+                            <select id="tipoVagaCargo" onchange="alterarTipoVagaCargo()">
+                                <option value="1">Vaga Única (1 Vencedor - Ex: Diretor)</option>
+                                <option value="N">Múltiplas Vagas (N Vencedores - Ex: Conselho/Deputados)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Número de Vagas Disponíveis:</label>
+                            <input type="number" id="qtdVagasCargo" value="1" min="1" onchange="sincronizarCampos()">
+                        </div>
+                        <div>
+                            <label>Total de Eleitores Aptos a Votar:</label>
+                            <input type="number" id="totalEleitoresCargo" value="0" min="0">
+                        </div>
+                    </div>
                 </div>
 
                 <h3 style="margin-bottom: 14px; color: #0f172a; font-size: 20px; font-weight: 800;">Candidatos do Cargo</h3>
@@ -211,10 +256,13 @@
                 </div>
 
                 <button type="button" class="btn-save-master" onclick="salvarEMultipulicarVotos(true)">⚡ ATUALIZAR APURAÇÃO (LANÇAR VOTOS)</button>
-                <button type="button" class="btn-print" onclick="window.print()">📄 Imprimir Boletim de Apuração</button>
+                <button type="button" class="btn-print" onclick="window.print()">📄 Imprimir Boletim Simples</button>
+                <button type="button" class="btn-ata" onclick="imprimirAtaDetalhada()">📜 IMPRIMIR ATA & BOLETIM DETALHADO (AUDITORIA)</button>
             </form>
         </div>
     </div>
+
+    <div id="ataImpressaoContainer"></div>
 
     <script>
         let eleicoes = [];
@@ -254,6 +302,7 @@
                     {
                         id: 'cargo_1',
                         nome: 'Diretor',
+                        vagas: 1,
                         turno: '1',
                         totalEleitores: 500,
                         brancos: 0,
@@ -334,6 +383,7 @@
                     {
                         id: 'cargo_' + Date.now(),
                         nome: 'Cargo Principal',
+                        vagas: 1,
                         turno: '1',
                         totalEleitores: 100,
                         brancos: 0,
@@ -390,7 +440,7 @@
 
             if (!eleicao.cargos || !Array.isArray(eleicao.cargos) || eleicao.cargos.length === 0) {
                 eleicao.cargos = [{
-                    id: 'cargo_1', nome: 'Geral', turno: '1', totalEleitores: 100, brancos: 0, nulos: 0, candidatos: [], historico: []
+                    id: 'cargo_1', nome: 'Geral', vagas: 1, turno: '1', totalEleitores: 100, brancos: 0, nulos: 0, candidatos: [], historico: []
                 }];
             }
 
@@ -434,6 +484,7 @@
             const novoCargo = {
                 id: 'cargo_' + Date.now(),
                 nome: nome,
+                vagas: 1,
                 turno: '1',
                 totalEleitores: 100,
                 brancos: 0,
@@ -470,17 +521,40 @@
             }
         }
 
+        function alterarTipoVagaCargo() {
+            const select = document.getElementById('tipoVagaCargo');
+            const inputQtd = document.getElementById('qtdVagasCargo');
+            if (select.value === '1') {
+                inputQtd.value = 1;
+            } else if (parseInt(inputQtd.value) <= 1) {
+                inputQtd.value = 5;
+            }
+            sincronizarCampos();
+            carregarDadosCargoForm();
+        }
+
         function carregarDadosCargoForm() {
             const eleicao = getEleicaoAtual();
             const cargo = getCargoAtual();
             if (!cargo) return;
 
+            const numVagas = cargo.vagas || 1;
+
             document.getElementById('nomeCargoDisplay').innerText = cargo.nome;
-            document.getElementById('turnoInfo').innerText = `Fase Atual: ${cargo.nome} - ${cargo.turno}º TURNO (${eleicao.status})`;
+            document.getElementById('turnoInfo').innerText = `Fase Atual: ${cargo.nome} - ${numVagas > 1 ? `${numVagas} Vagas` : `${cargo.turno}º TURNO`} (${eleicao.status})`;
             
+            document.getElementById('tipoVagaCargo').value = numVagas > 1 ? 'N' : '1';
+            document.getElementById('qtdVagasCargo').value = numVagas;
             document.getElementById('totalEleitoresCargo').value = cargo.totalEleitores || 0;
             document.getElementById('brancosCargo').value = cargo.brancos || 0;
             document.getElementById('nulosCargo').value = cargo.nulos || 0;
+
+            const btnTurno = document.getElementById('btnAvancarTurno');
+            if (numVagas > 1) {
+                btnTurno.style.display = 'none';
+            } else {
+                btnTurno.style.display = 'block';
+            }
 
             renderizarFormularioCandidatos();
         }
@@ -541,6 +615,8 @@
             const cargo = getCargoAtual();
             if (!cargo) return;
 
+            const numVagas = parseInt(document.getElementById('qtdVagasCargo').value) || 1;
+            cargo.vagas = Math.max(1, numVagas);
             cargo.totalEleitores = parseInt(document.getElementById('totalEleitoresCargo').value) || 0;
             cargo.brancos = parseInt(document.getElementById('brancosCargo').value) || 0;
             cargo.nulos = parseInt(document.getElementById('nulosCargo').value) || 0;
@@ -619,6 +695,11 @@
             const cargo = getCargoAtual();
             const eleicao = getEleicaoAtual();
             if (!cargo || !eleicao) return;
+
+            if (cargo.vagas > 1) {
+                alert('Cargos com múltiplas vagas não possuem 2º Turno.');
+                return;
+            }
 
             if (cargo.turno === '1') {
                 if (confirm(`Deseja avançar para o 2º Turno no cargo "${cargo.nome}"?\n\nOs dados e gráfico do 1º Turno ficarão salvos na aba 1º Turno do público.`)) {
@@ -711,6 +792,154 @@
 
             carregarDadosCargoForm();
             if (alertar) alert('Apuração atualizada com sucesso!');
+        }
+
+        function imprimirAtaDetalhada() {
+            sincronizarCampos();
+            const eleicao = getEleicaoAtual();
+            if (!eleicao) return;
+
+            const ataContainer = document.getElementById('ataImpressaoContainer');
+            const agora = new Date();
+            const dataHoraStr = agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR');
+
+            let html = `
+                <div class="ata-documento">
+                    <div class="ata-header">
+                        <h2>🗳️ ATA OFICIAL DE APURAÇÃO E BOLETIM DE URNA DETALHADO</h2>
+                        <p><strong>Eleição:</strong> ${eleicao.tituloEleicao}</p>
+                        <p><strong>Data e Horário da Emissão:</strong> ${dataHoraStr}</p>
+                        <p><strong>Status Geral da Votação:</strong> ${eleicao.status === 'ABERTA' ? 'EM APURAÇÃO (Votação Aberta)' : 'VOTAÇÃO ENCERRADA (Resultado Final)'}</p>
+                    </div>
+                    <hr class="ata-divider">
+            `;
+
+            (eleicao.cargos || []).forEach((cargo, idxCargo) => {
+                const numVagas = cargo.vagas || 1;
+                const totalEleitores = cargo.totalEleitores || 0;
+                const brancos = cargo.brancos || 0;
+                const nulos = cargo.nulos || 0;
+                const candidatos = (cargo.candidatos || []).slice().sort((a, b) => (b.votos || 0) - (a.votos || 0));
+                const totalValidos = candidatos.reduce((s, c) => s + (c.votos || 0), 0);
+                const totalGeral = totalValidos + brancos + nulos;
+                const abstencao = Math.max(0, totalEleitores - totalGeral);
+
+                html += `
+                    <div class="ata-secao-cargo">
+                        <h3>📌 Cargo #${idxCargo + 1}: ${cargo.nome}</h3>
+                        <p style="margin-bottom: 8px;"><strong>Modalidade de Eleição:</strong> ${numVagas > 1 ? `Múltiplas Vagas (${numVagas} Eleitos Titulares)` : `Vaga Única (1 Eleito - ${cargo.turno}º Turno)`}</p>
+                        
+                        <table class="ata-tabela-resumo">
+                            <thead>
+                                <tr>
+                                    <th>Eleitores Aptos</th>
+                                    <th>Comparecimento</th>
+                                    <th>Abstenção</th>
+                                    <th>Votos Válidos</th>
+                                    <th>Votos Brancos</th>
+                                    <th>Votos Nulos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>${totalEleitores.toLocaleString('pt-BR')}</td>
+                                    <td>${totalGeral.toLocaleString('pt-BR')} (${totalEleitores > 0 ? ((totalGeral/totalEleitores)*100).toFixed(2) : '0,00'}%)</td>
+                                    <td>${abstencao.toLocaleString('pt-BR')} (${totalEleitores > 0 ? ((abstencao/totalEleitores)*100).toFixed(2) : '0,00'}%)</td>
+                                    <td>${totalValidos.toLocaleString('pt-BR')}</td>
+                                    <td>${brancos.toLocaleString('pt-BR')}</td>
+                                    <td>${nulos.toLocaleString('pt-BR')}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4>🏆 Quadro de Resultado dos Candidatos:</h4>
+                        <table class="ata-tabela-candidatos">
+                            <thead>
+                                <tr>
+                                    <th style="width: 70px;">Posição</th>
+                                    <th>Nome do Candidato</th>
+                                    <th>Votos Válidos</th>
+                                    <th>% Votos Válidos</th>
+                                    <th>Situação Oficial</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                candidatos.forEach((cand, pos) => {
+                    const pct = totalValidos > 0 ? ((cand.votos / totalValidos) * 100).toFixed(2) : '0,00';
+                    let situacao = '';
+                    if (numVagas === 1) {
+                        if (eleicao.status === 'FECHADA') {
+                            situacao = (pos === 0 && cand.votos > 0) ? 'ELEITO' : 'NÃO ELEITO';
+                        } else {
+                            situacao = (pos === 0) ? 'LÍDER PROVISÓRIO' : 'CONCORRENTE';
+                        }
+                    } else {
+                        if (eleicao.status === 'FECHADA') {
+                            situacao = (pos < numVagas && cand.votos > 0) ? 'ELEITO (Titular)' : 'SUPLENTE / NÃO ELEITO';
+                        } else {
+                            situacao = (pos < numVagas) ? 'DENTRO DAS VAGAS' : 'FORA DAS VAGAS';
+                        }
+                    }
+
+                    html += `
+                        <tr class="${pos < numVagas ? 'tr-eleito' : ''}">
+                            <td><strong>${pos + 1}º</strong></td>
+                            <td>${cand.nome}</td>
+                            <td><strong>${(cand.votos || 0).toLocaleString('pt-BR')}</strong></td>
+                            <td>${pct.replace('.', ',')}%</td>
+                            <td><strong>${situacao}</strong></td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                            </tbody>
+                        </table>
+
+                        <h4>⏱️ Linha do Tempo e Histórico Cronológico dos Lançamentos:</h4>
+                `;
+
+                const historico = cargo.historico || [];
+                if (historico.length === 0) {
+                    html += `<p style="font-style: italic; color: #64748b;">Nenhum lançamento registrado até o momento.</p>`;
+                } else {
+                    html += `<ul class="ata-lista-historico">`;
+                    historico.forEach((h, hIdx) => {
+                        const detalhesCand = [];
+                        if (h.votosPorCand) {
+                            Object.keys(h.votosPorCand).forEach(nomeCand => {
+                                detalhesCand.push(`<strong>${nomeCand}</strong>: ${h.votosPorCand[nomeCand]} voto(s)`);
+                            });
+                        }
+                        html += `<li><strong>[Lançamento #${hIdx + 1} às ${h.hora}]:</strong> ${detalhesCand.join(' | ')}</li>`;
+                    });
+                    html += `</ul>`;
+                }
+
+                html += `</div>`;
+            });
+
+            html += `
+                    <div class="ata-assinaturas">
+                        <h4>✍️ TERMO DE ENCERRAMENTO E AUDITORIA DA MESA APURADORA</h4>
+                        <p style="text-align: center; font-size: 13px;">Atestamos que o presente Boletim e Ata de Apuração refletem com fidelidade absoluta a contagem oficial dos votos.</p>
+                        <div class="assinaturas-grid">
+                            <div class="linha-assinatura">Presidência da Comissão Eleitoral</div>
+                            <div class="linha-assinatura">Secretaria / Mesário Apurador</div>
+                            <div class="linha-assinatura">Fiscal de Chapa / Candidatos</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            ataContainer.innerHTML = html;
+            document.body.classList.add('modo-impressao-ata');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('modo-impressao-ata');
+            }, 1000);
         }
 
         function desenharGraficoAdmin(historico) {
