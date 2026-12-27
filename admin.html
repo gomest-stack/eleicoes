@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Painel de Controle - Gerenciador de Eleições</title>
 
-<!-- Firebase SDKs (v8) via CDN -->
+<!-- Firebase SDKs (v8) -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
@@ -46,7 +46,7 @@ input:focus, select:focus { border-color: #2563eb; }
 .candidatos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin-bottom: 24px; }
 .cand-card-admin { background: #ffffff; padding: 24px; border-radius: 18px; border: 2px solid #cbd5e1; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); position: relative; }
 .cand-card-admin.eleito { border-color: #16a34a; background: #f0fdf4; }
-.badge-eleito-card { background: #16a34a; color: white; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; text-align: center; text-transform: uppercase; animation: pulse 2s infinite; }
+.badge-eleito-card { background: #16a34a; color: white; padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 800; text-align: center; text-transform: uppercase; letter-spacing: 0.5px; animation: pulse 2s infinite; }
 @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
 .cand-header-admin { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
 .cand-header-admin h3 { font-size: 18px; color: #081d38; font-weight: 800; }
@@ -64,7 +64,7 @@ input:focus, select:focus { border-color: #2563eb; }
 .chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 12px; }
 .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #334155; }
 .legend-color { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
-.status-eleito-banner { background: #dcfce7; border: 2px solid #16a34a; color: #15803d; padding: 14px 18px; border-radius: 12px; font-weight: 800; text-align: center; font-size: 16px; margin-bottom: 20px; display: none; }
+.status-eleito-banner { background: #dcfce7; border: 2px solid #16a34a; color: #15803d; padding: 16px 20px; border-radius: 14px; font-weight: 800; text-align: center; font-size: 17px; margin-bottom: 20px; display: none; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15); }
 
 /* IMPRESSÃO DA ATA DETALHADA */
 #ataImpressaoContainer { display: none; }
@@ -166,13 +166,13 @@ input:focus, select:focus { border-color: #2563eb; }
 <div id="ataImpressaoContainer"></div>
 
 <script>
-    // Configuração do Firebase
+    // Configuração do Firebase Realtime Database
     const firebaseConfig = {
         apiKey: "AIzaSyCPLC6xUYNAVm4bDGQQvHuT0dY99h45Wbc",
         authDomain: "[suspicious link removed]",
         databaseURL: "[suspicious link removed]",
         projectId: "eleicoes-dc625",
-        storageBucket: "eleicoes-dc625.firebasestorage.app",
+        storageBucket: "[suspicious link removed]",
         messagingSenderId: "1053082482795",
         appId: "1:1053082482795:web:8467540bee6a2fca8ad92e"
     };
@@ -479,7 +479,7 @@ input:focus, select:focus { border-color: #2563eb; }
         carregarDadosCargoForm();
     }
 
-    // CÁLCULO AUTOMÁTICO DE MATEMATICAMENTE ELEITO
+    // REGRA MATEMÁTICA AUTOMÁTICA DE ELEITO
     function calcularEleitosAutomatico(cargo) {
         if (!cargo || !cargo.candidatos || cargo.candidatos.length === 0) return [];
         
@@ -502,7 +502,6 @@ input:focus, select:focus { border-color: #2563eb; }
             const primeiro = ordenados;
             const segundo = ordenados[1] || { votos: 0 };
             
-            // Regras de Matematicamente Eleito (50%+1 dos votos válidos ou impossibilidade matemática de virada)
             const temMaioriaAbsoluta = totalValidos > 0 && primeiro.votos > (totalValidos / 2);
             const inalcansavel = primeiro.votos > (segundo.votos + votosRestantes);
 
@@ -511,7 +510,6 @@ input:focus, select:focus { border-color: #2563eb; }
                 return [primeiro];
             }
         } else {
-            // Múltiplas Vagas: Os N primeiros que não podem ser ultrapassados pelo (N+1)º colocado
             const eleitos = [];
             const concorrenteForaVaga = ordenados[numVagas] || { votos: 0 };
             
@@ -784,7 +782,7 @@ input:focus, select:focus { border-color: #2563eb; }
         if (alertar) alert('Apuração atualizada com sucesso!');
     }
 
-    // CORREÇÃO COMPLETA DO GRÁFICO EM TEMPO REAL
+    // DESENHO ROBUSTO DO GRÁFICO ADMIN
     function desenharGraficoAdmin(historico, candidatosAtuais) {
         const canvas = document.getElementById('graficoAdmin');
         const legendContainer = document.getElementById('chartLegendContainer');
@@ -817,7 +815,6 @@ input:focus, select:focus { border-color: #2563eb; }
 
         const cores = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#9333ea', '#081d38', '#ec4899', '#0288d1'];
 
-        // Renderizar Legenda
         if (legendContainer) {
             nomesCandidatos.forEach((nome, idx) => {
                 const cor = cores[idx % cores.length];
@@ -843,7 +840,6 @@ input:focus, select:focus { border-color: #2563eb; }
         const w = width - paddingLeft - paddingRight;
         const h = height - paddingTop - paddingBottom;
 
-        // Linhas de Grade e Eixo Y
         ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '600 11px Segoe UI, sans-serif'; ctx.textAlign = 'right';
         const numLinhas = 4;
         for (let i = 0; i <= numLinhas; i++) {
@@ -853,7 +849,6 @@ input:focus, select:focus { border-color: #2563eb; }
             ctx.fillText(val.toLocaleString('pt-BR'), paddingLeft - 8, yPos + 4);
         }
 
-        // Rótulos do Eixo X (Horários)
         const totalPontos = historico.length;
         const stepX = totalPontos > 1 ? w / (totalPontos - 1) : w / 2;
         ctx.textAlign = 'center';
@@ -864,7 +859,6 @@ input:focus, select:focus { border-color: #2563eb; }
             }
         });
 
-        // Desenhar Linhas dos Candidatos
         nomesCandidatos.forEach((nome, idx) => {
             const cor = cores[idx % cores.length];
             ctx.strokeStyle = cor; ctx.lineWidth = 3; ctx.beginPath();
@@ -879,7 +873,6 @@ input:focus, select:focus { border-color: #2563eb; }
             });
             ctx.stroke();
 
-            // Desenhar Pontos e Rótulos nos Pontos
             pontos.forEach(p => {
                 ctx.fillStyle = '#ffffff'; ctx.strokeStyle = cor; ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
