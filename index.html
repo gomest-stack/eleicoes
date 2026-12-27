@@ -3,53 +3,94 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Apuração das Eleições - Tempo Real</title>
-    <!-- Firebase SDKs -->
+    <title>Apuração Oficial das Eleições - Ao Vivo</title>
+    <!-- Firebase SDKs (v8) via CDN -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-        body { background-color: #f1f5f9; color: #0f172a; min-height: 100vh; padding-bottom: 40px; }
+        body { background-color: #f1f5f9; color: #0f172a; min-height: 100vh; padding: 20px 16px; }
 
-        header { background: #0f172a; color: white; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        .header-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
-        .sync-badge { background: #16a34a; color: white; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+        .container { max-width: 1040px; margin: 0 auto; }
 
-        .container { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
-        .card { background: #ffffff; padding: 28px; border-radius: 16px; border: 1px solid #cbd5e1; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 24px; }
-        .card h3 { font-size: 22px; color: #0f172a; margin-bottom: 6px; font-weight: 800; }
+        header { background: #0f172a; color: white; padding: 24px; border-radius: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; box-shadow: 0 10px 25px rgba(15,23,42,0.15); margin-bottom: 24px; }
+        .header-brand h1 { font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .header-brand p { font-size: 13px; color: #94a3b8; margin-top: 4px; font-weight: 600; }
+        .sync-badge { background: #16a34a; color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.04); } 100% { transform: scale(1); } }
 
-        .grid-candidates { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 20px; }
-        .cand-card { background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; padding: 20px; text-align: center; position: relative; transition: all 0.2s; }
+        .info-bar { display: flex; justify-content: space-between; align-items: center; background: #ffffff; padding: 16px 20px; border-radius: 14px; border: 1px solid #cbd5e1; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .status-badge { padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; text-transform: uppercase; }
+        .status-ABERTA { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+        .status-FECHADA { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+        .cargos-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 20px; }
+        .btn-cargo { padding: 10px 18px; border-radius: 10px; border: 2px solid #cbd5e1; background: #ffffff; font-weight: 800; font-size: 14px; color: #475569; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+        .btn-cargo.active { background: #2563eb; color: white; border-color: #2563eb; }
+
+        .grid-candidates { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .cand-card { background: #ffffff; border: 2px solid #cbd5e1; border-radius: 16px; padding: 22px; text-align: center; position: relative; transition: all 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
         .cand-card.eleito { border: 3px solid #16a34a; background: #f0fdf4; }
 
-        .badge-eleito { background: #16a34a; color: white; font-weight: 800; font-size: 12px; padding: 6px 14px; border-radius: 20px; display: inline-block; margin-bottom: 10px; text-transform: uppercase; animation: pulse 2s infinite; }
-        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        .badge-eleito { background: #16a34a; color: white; font-weight: 800; font-size: 12px; padding: 6px 14px; border-radius: 20px; display: inline-block; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; animation: pulse 2s infinite; }
+        .photo-img { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 4px solid #2563eb; background: #e2e8f0; margin: 0 auto 12px auto; display: flex; align-items: center; justify-content: center; font-size: 38px; }
+        .cand-card.eleito .photo-img { border-color: #16a34a; }
 
-        .cand-num { font-size: 32px; font-weight: 900; color: #2563eb; margin: 4px 0; }
         .cand-nome { font-size: 20px; font-weight: 800; color: #0f172a; }
-        .cand-partido { font-size: 14px; color: #64748b; font-weight: 600; margin-bottom: 12px; }
-        .cand-votos { font-size: 22px; font-weight: 800; color: #0f172a; margin-top: 10px; }
+        .cand-votos { font-size: 24px; font-weight: 900; color: #0f172a; margin-top: 10px; }
+        .cand-pct { font-size: 16px; color: #2563eb; font-weight: 800; }
 
-        .progress-bar-bg { background: #e2e8f0; border-radius: 10px; height: 16px; width: 100%; overflow: hidden; margin-top: 10px; }
+        .progress-bar-bg { background: #e2e8f0; border-radius: 10px; height: 16px; width: 100%; overflow: hidden; margin-top: 12px; }
         .progress-bar-fill { background: #2563eb; height: 100%; width: 0%; transition: width 0.5s ease; }
         .progress-bar-fill.eleito { background: #16a34a; }
+
+        .summary-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 18px; margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; text-align: center; }
+        .summary-item label { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; }
+        .summary-item span { font-size: 18px; font-weight: 800; color: #0f172a; }
     </style>
 </head>
 <body>
 
-    <header>
-        <div class="header-title">📊 Apuração Oficial das Eleições</div>
-        <div class="sync-badge" id="statusConexao">⚡ Ao Vivo</div>
-    </header>
-
     <div class="container">
-        <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid #f1f5f9; padding-bottom: 12px;">
-                <h3>Resultado da Apuração</h3>
-                <div style="font-size: 18px; font-weight: 800; color: #2563eb;" id="totalVotosDisplay">Total de Votos: 0</div>
+        <header>
+            <div class="header-brand">
+                <h1 id="eleicaoTituloDisplay">🗳️ Apuração Oficial das Eleições</h1>
+                <p id="ultimaAtualizacaoDisplay">Aguardando dados da apuração...</p>
             </div>
-            <div id="listaApuracaoGrid" class="grid-candidates"></div>
+            <div class="sync-badge" id="statusConexao">⚡ Transmissão Ao Vivo</div>
+        </header>
+
+        <div class="info-bar">
+            <div>
+                <span style="font-size: 13px; font-weight: 800; color: #64748b; text-transform: uppercase;">Status da Votação:</span>
+                <span id="statusVotacaoDisplay" class="status-badge status-ABERTA" style="margin-left: 8px;">EM APURAÇÃO</span>
+            </div>
+            <div>
+                <span style="font-size: 13px; font-weight: 800; color: #64748b; text-transform: uppercase;">Fase:</span>
+                <strong id="faseTurnoDisplay" style="color: #2563eb; margin-left: 6px;">1º TURNO</strong>
+            </div>
+        </div>
+
+        <div id="cargosTabsContainer" class="cargos-tabs"></div>
+        <div id="gridCandidatosPublico" class="grid-candidates"></div>
+
+        <div class="summary-box">
+            <div class="summary-item">
+                <label>Votos Válidos</label>
+                <span id="sumValidos">0</span>
+            </div>
+            <div class="summary-item">
+                <label>Votos Brancos</label>
+                <span id="sumBrancos">0</span>
+            </div>
+            <div class="summary-item">
+                <label>Votos Nulos</label>
+                <span id="sumNulos">0</span>
+            </div>
+            <div class="summary-item">
+                <label>Total de Eleitores</label>
+                <span id="sumEleitores">0</span>
+            </div>
         </div>
     </div>
 
@@ -66,54 +107,100 @@
 
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
-        const candidatosRef = db.ref('candidatos');
 
-        candidatosRef.on('value', (snapshot) => {
-            const candidatosData = snapshot.val() || {};
-            renderizarApuracao(candidatosData);
+        let eleicaoDados = null;
+        let cargoIndexAtivo = 0;
+
+        db.ref('dadosApuracao').on('value', (snapshot) => {
+            const val = snapshot.val();
+            if (val) {
+                eleicaoDados = val;
+                renderizarTelaPublica();
+            }
         }, (error) => {
-            document.getElementById('statusConexao').innerText = '❌ Erro de Conexão';
+            document.getElementById('statusConexao').innerText = '❌ Offline';
             document.getElementById('statusConexao').style.background = '#dc2626';
         });
 
-        function renderizarApuracao(candidatosData) {
-            const grid = document.getElementById('listaApuracaoGrid');
-            grid.innerHTML = '';
+        // Backup via LocalStorage caso esteja no mesmo navegador
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'dadosApuracao' && e.newValue) {
+                try {
+                    eleicaoDados = JSON.parse(e.newValue);
+                    renderizarTelaPublica();
+                } catch(err) {}
+            }
+        });
 
-            const keys = Object.keys(candidatosData);
-            let totalVotos = 0;
+        function renderizarTelaPublica() {
+            if (!eleicaoDados) return;
 
-            keys.forEach(k => { totalVotos += (candidatosData[k].votos || 0); });
-            document.getElementById('totalVotosDisplay').innerText = `Total de Votos: ${totalVotos}`;
+            document.getElementById('eleicaoTituloDisplay').innerText = `🗳️ ${eleicaoDados.tituloEleicao || 'Apuração Oficial'}`;
+            document.getElementById('ultimaAtualizacaoDisplay').innerText = `Atualizado em: ${eleicaoDados.ultimaAtualizacao || 'Tempo real'}`;
 
-            if (keys.length === 0) {
-                grid.innerHTML = '<p style="color: #64748b; font-size: 15px;">Aguardando início da apuração...</p>';
-                return;
+            const statusEl = document.getElementById('statusVotacaoDisplay');
+            statusEl.innerText = eleicaoDados.status === 'ABERTA' ? 'EM APURAÇÃO' : 'VOTAÇÃO ENCERRADA';
+            statusEl.className = `status-badge status-${eleicaoDados.status || 'ABERTA'}`;
+
+            const cargos = eleicaoDados.cargos || [];
+            if (cargos.length === 0) return;
+
+            if (cargoIndexAtivo >= cargos.length) cargoIndexAtivo = 0;
+            const cargo = cargos[cargoIndexAtivo];
+
+            document.getElementById('faseTurnoDisplay').innerText = `${cargo.turno || '1'}º TURNO (${cargo.nome || 'Cargo Principal'})`;
+
+            // Abas de cargos se houver mais de 1
+            const tabsContainer = document.getElementById('cargosTabsContainer');
+            tabsContainer.innerHTML = '';
+            if (cargos.length > 1) {
+                cargos.forEach((c, idx) => {
+                    tabsContainer.innerHTML += `
+                        <button class="btn-cargo ${idx === cargoIndexAtivo ? 'active' : ''}" onclick="selecionarCargo(${idx})">${c.nome}</button>
+                    `;
+                });
             }
 
-            const sortedKeys = keys.sort((a, b) => (candidatosData[b].votos || 0) - (candidatosData[a].votos || 0));
+            // Candidatos
+            const candidatos = (cargo.candidatos || []).slice().sort((a, b) => (b.votos || 0) - (a.votos || 0));
+            const grid = document.getElementById('gridCandidatosPublico');
+            grid.innerHTML = '';
 
-            sortedKeys.forEach(key => {
-                const c = candidatosData[key];
+            let totalValidos = 0;
+            candidatos.forEach(c => { totalValidos += (c.votos || 0); });
+
+            candidatos.forEach(c => {
                 const votos = c.votos || 0;
-                const pct = totalVotos > 0 ? ((votos / totalVotos) * 100).toFixed(1) : 0;
-                const isEleito = c.eleito ? 'eleito' : '';
-                const badge = c.eleito ? '<div class="badge-eleito">🏆 MATEMATICAMENTE ELEITO</div>' : '';
+                const pct = totalValidos > 0 ? ((votos / totalValidos) * 100).toFixed(1) : '0.0';
+                const isEleito = c.eleito;
+                const badge = isEleito ? '<div class="badge-eleito">🏆 MATEMATICAMENTE ELEITO</div>' : '';
+
+                const fotoHtml = c.foto && c.foto.length > 0
+                    ? `<img src="${c.foto}" class="photo-img">`
+                    : `<div class="photo-img">👤</div>`;
 
                 grid.innerHTML += `
-                    <div class="cand-card ${isEleito}">
+                    <div class="cand-card ${isEleito ? 'eleito' : ''}">
                         ${badge}
-                        <div class="cand-num">Nº ${c.numero}</div>
+                        ${fotoHtml}
                         <div class="cand-nome">${c.nome}</div>
-                        <div class="cand-partido">${c.partido}</div>
-                        <div class="cand-votos">${votos} Votos <span style="font-size: 16px; color: #2563eb;">(${pct}%)</span></div>
-                        
+                        <div class="cand-votos">${votos.toLocaleString('pt-BR')} <span class="cand-pct">(${pct}%)</span></div>
                         <div class="progress-bar-bg">
-                            <div class="progress-bar-fill ${isEleito}" style="width: ${pct}%;"></div>
+                            <div class="progress-bar-fill ${isEleito ? 'eleito' : ''}" style="width: ${pct}%;"></div>
                         </div>
                     </div>
                 `;
             });
+
+            document.getElementById('sumValidos').innerText = totalValidos.toLocaleString('pt-BR');
+            document.getElementById('sumBrancos').innerText = (cargo.brancos || 0).toLocaleString('pt-BR');
+            document.getElementById('sumNulos').innerText = (cargo.nulos || 0).toLocaleString('pt-BR');
+            document.getElementById('sumEleitores').innerText = (cargo.totalEleitores || 0).toLocaleString('pt-BR');
+        }
+
+        function selecionarCargo(idx) {
+            cargoIndexAtivo = idx;
+            renderizarTelaPublica();
         }
     </script>
 </body>
