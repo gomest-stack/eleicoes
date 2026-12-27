@@ -3,11 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Eleições & Apuração em Tempo Real</title>
-    <!-- Firebase SDKs (v8) via CDN -->
+    <title>Apuração das Eleições - Tempo Real</title>
+    <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
         body { background-color: #f1f5f9; color: #0f172a; min-height: 100vh; padding-bottom: 40px; }
@@ -16,143 +15,45 @@
         .header-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
         .sync-badge { background: #16a34a; color: white; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
 
-        nav { background: #ffffff; border-bottom: 1px solid #cbd5e1; padding: 0 24px; display: flex; gap: 8px; }
-        .nav-btn { padding: 16px 20px; border: none; background: none; font-weight: 700; font-size: 15px; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; }
-        .nav-btn:hover { color: #2563eb; }
-        .nav-btn.active { color: #2563eb; border-bottom-color: #2563eb; }
-
         .container { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
         .card { background: #ffffff; padding: 28px; border-radius: 16px; border: 1px solid #cbd5e1; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 24px; }
-        .card h3 { font-size: 20px; color: #0f172a; margin-bottom: 18px; font-weight: 800; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+        .card h3 { font-size: 22px; color: #0f172a; margin-bottom: 6px; font-weight: 800; }
 
-        .grid-candidates { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; margin-top: 16px; }
-        .cand-card { background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; padding: 18px; text-align: center; position: relative; transition: all 0.2s; }
-        .cand-card:hover { border-color: #2563eb; }
+        .grid-candidates { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 20px; }
+        .cand-card { background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; padding: 20px; text-align: center; position: relative; transition: all 0.2s; }
         .cand-card.eleito { border: 3px solid #16a34a; background: #f0fdf4; }
 
-        .badge-eleito { background: #16a34a; color: white; font-weight: 800; font-size: 12px; padding: 6px 12px; border-radius: 20px; display: inline-block; margin-bottom: 8px; text-transform: uppercase; animation: pulse 2s infinite; }
+        .badge-eleito { background: #16a34a; color: white; font-weight: 800; font-size: 12px; padding: 6px 14px; border-radius: 20px; display: inline-block; margin-bottom: 10px; text-transform: uppercase; animation: pulse 2s infinite; }
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
-        .cand-num { font-size: 28px; font-weight: 900; color: #2563eb; margin: 6px 0; }
-        .cand-nome { font-size: 18px; font-weight: 800; color: #0f172a; }
-        .cand-partido { font-size: 13px; color: #64748b; font-weight: 600; }
-        .cand-votos { font-size: 20px; font-weight: 800; color: #0f172a; margin-top: 12px; }
+        .cand-num { font-size: 32px; font-weight: 900; color: #2563eb; margin: 4px 0; }
+        .cand-nome { font-size: 20px; font-weight: 800; color: #0f172a; }
+        .cand-partido { font-size: 14px; color: #64748b; font-weight: 600; margin-bottom: 12px; }
+        .cand-votos { font-size: 22px; font-weight: 800; color: #0f172a; margin-top: 10px; }
 
-        .progress-bar-bg { background: #e2e8f0; border-radius: 10px; height: 14px; width: 100%; overflow: hidden; margin-top: 8px; }
-        .progress-bar-fill { background: #2563eb; height: 100%; width: 0%; transition: width 0.4s ease; }
+        .progress-bar-bg { background: #e2e8f0; border-radius: 10px; height: 16px; width: 100%; overflow: hidden; margin-top: 10px; }
+        .progress-bar-fill { background: #2563eb; height: 100%; width: 0%; transition: width 0.5s ease; }
         .progress-bar-fill.eleito { background: #16a34a; }
-
-        input, select { width: 100%; padding: 12px 14px; border-radius: 10px; border: 2px solid #cbd5e1; font-size: 15px; font-weight: 600; outline: none; margin-bottom: 12px; }
-        input:focus { border-color: #2563eb; }
-        label { font-size: 13px; font-weight: 800; color: #475569; text-transform: uppercase; display: block; margin-bottom: 6px; }
-
-        button { cursor: pointer; border: none; border-radius: 10px; font-weight: 800; font-size: 14px; padding: 12px 20px; transition: all 0.2s; }
-        .btn-primary { background: #2563eb; color: white; width: 100%; }
-        .btn-primary:hover { background: #1d4ed8; }
-        .btn-success { background: #16a34a; color: white; }
-        .btn-success:hover { background: #15803d; }
-        .btn-danger { background: #dc2626; color: white; }
-        .btn-warning { background: #d97706; color: white; }
-        .btn-sm { padding: 6px 12px; font-size: 12px; }
-
-        .table-admin { width: 100%; border-collapse: collapse; margin-top: 12px; }
-        .table-admin th, .table-admin td { border: 1px solid #cbd5e1; padding: 12px; text-align: left; font-size: 14px; }
-        .table-admin th { background: #f8fafc; font-weight: 800; color: #334155; }
     </style>
 </head>
 <body>
 
     <header>
-        <div class="header-title">🗳️ Sistema de Eleições</div>
-        <div class="sync-badge" id="statusConexao">⚡ Conectado à Nuvem</div>
+        <div class="header-title">📊 Apuração Oficial das Eleições</div>
+        <div class="sync-badge" id="statusConexao">⚡ Ao Vivo</div>
     </header>
 
-    <nav>
-        <button class="nav-btn active" onclick="mostrarAba('votacao')">🗳️ Urna / Votação</button>
-        <button class="nav-btn" onclick="mostrarAba('apuracao')">📊 Apuração em Tempo Real</button>
-        <button class="nav-btn" onclick="mostrarAba('admin')">⚙️ Gerenciador / Admin</button>
-    </nav>
-
     <div class="container">
-
-        <!-- ABA 1: URNA DE VOTAÇÃO -->
-        <div id="abaVotacao" class="tab-content">
-            <div class="card">
-                <h3>Votação Eletrônica</h3>
-                <p style="color: #64748b; font-size: 14px; margin-bottom: 20px;">Selecione o candidato abaixo e clique para confirmar o seu voto em tempo real.</p>
-                <div id="listaVotacaoGrid" class="grid-candidates"></div>
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid #f1f5f9; padding-bottom: 12px;">
+                <h3>Resultado da Apuração</h3>
+                <div style="font-size: 18px; font-weight: 800; color: #2563eb;" id="totalVotosDisplay">Total de Votos: 0</div>
             </div>
+            <div id="listaApuracaoGrid" class="grid-candidates"></div>
         </div>
-
-        <!-- ABA 2: APURAÇÃO EM TEMPO REAL -->
-        <div id="abaApuracao" class="tab-content" style="display: none;">
-            <div class="card">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                    <h3>📊 Apuração Oficial dos Votos</h3>
-                    <div style="font-size: 16px; font-weight: 800; color: #2563eb;" id="totalVotosDisplay">Total de Votos: 0</div>
-                </div>
-                <div id="listaApuracaoGrid" class="grid-candidates"></div>
-            </div>
-        </div>
-
-        <!-- ABA 3: PAINEL GERENCIADOR / ADMIN -->
-        <div id="abaAdmin" class="tab-content" style="display: none;">
-            
-            <!-- CADASTRAR CANDIDATO -->
-            <div class="card">
-                <h3>➕ Cadastrar Novo Candidato</h3>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
-                    <div>
-                        <label>Número do Candidato:</label>
-                        <input type="number" id="candNumeroInput" placeholder="Ex: 10">
-                    </div>
-                    <div>
-                        <label>Nome Completo:</label>
-                        <input type="text" id="candNomeInput" placeholder="Ex: João Silva">
-                    </div>
-                    <div>
-                        <label>Partido / Coligação:</label>
-                        <input type="text" id="candPartidoInput" placeholder="Ex: Partido X">
-                    </div>
-                </div>
-                <button class="btn-success" style="margin-top: 10px;" onclick="cadastrarCandidato()">+ Cadastrar Candidato</button>
-            </div>
-
-            <!-- GERENCIAR E DECLARAR ELEITO -->
-            <div class="card">
-                <h3>⚙️ Gerenciamento de Apuração & Declaração de Vencedor</h3>
-                <p style="color: #64748b; font-size: 14px; margin-bottom: 16px;">
-                    Você pode declarar um candidato <strong>MATEMATICAMENTE ELEITO</strong> a qualquer momento. A votação continuará aberta e os votos continuarão sendo contabilizados normalmente em todos os aparelhos!
-                </p>
-
-                <div style="overflow-x: auto;">
-                    <table class="table-admin">
-                        <thead>
-                            <tr>
-                                <th>Nº</th>
-                                <th>Candidato</th>
-                                <th>Votos</th>
-                                <th>Status</th>
-                                <th>Ações do Gerenciador</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbodyAdminCandidatos"></tbody>
-                    </table>
-                </div>
-
-                <div style="margin-top: 24px; border-top: 2px solid #f1f5f9; padding-top: 16px;">
-                    <button class="btn-danger btn-sm" onclick="ZerarVotacao()">⚠️ Zerar Todos os Votos da Eleição</button>
-                </div>
-            </div>
-
-        </div>
-
     </div>
 
     <script>
-        // -----------------------------------------------------------------
-        // CONFIGURAÇÃO DO SEU FIREBASE (JÁ INSERIDA!):
-        // -----------------------------------------------------------------
         const firebaseConfig = {
             apiKey: "AIzaSyCPLC6xUYNAVm4bDGQQvHuT0dY99h45Wbc",
             authDomain: "eleicoes-dc625.firebaseapp.com",
@@ -163,83 +64,19 @@
             appId: "1:1053082482795:web:8467540bee6a2fca8ad92e"
         };
 
-        // Inicializa o Firebase
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
         const candidatosRef = db.ref('candidatos');
 
-        let candidatosData = {};
-
-        // Sincronização em Tempo Real com o Firebase
         candidatosRef.on('value', (snapshot) => {
-            candidatosData = snapshot.val() || {};
-            renderizarTodasAsTelas();
+            const candidatosData = snapshot.val() || {};
+            renderizarApuracao(candidatosData);
         }, (error) => {
             document.getElementById('statusConexao').innerText = '❌ Erro de Conexão';
             document.getElementById('statusConexao').style.background = '#dc2626';
         });
 
-        function mostrarAba(abaId) {
-            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-
-            if (abaId === 'votacao') {
-                document.getElementById('abaVotacao').style.display = 'block';
-                event.target.classList.add('active');
-            } else if (abaId === 'apuracao') {
-                document.getElementById('abaApuracao').style.display = 'block';
-                event.target.classList.add('active');
-            } else if (abaId === 'admin') {
-                document.getElementById('abaAdmin').style.display = 'block';
-                event.target.classList.add('active');
-            }
-        }
-
-        function renderizarTodasAsTelas() {
-            renderizarVotacao();
-            renderizarApuracao();
-            renderizarAdmin();
-        }
-
-        // TELA DE VOTAÇÃO
-        function renderizarVotacao() {
-            const grid = document.getElementById('listaVotacaoGrid');
-            grid.innerHTML = '';
-
-            const keys = Object.keys(candidatosData);
-            if (keys.length === 0) {
-                grid.innerHTML = '<p style="color: #64748b;">Nenhum candidato cadastrado ainda.</p>';
-                return;
-            }
-
-            keys.forEach(key => {
-                const c = candidatosData[key];
-                const isEleito = c.eleito ? 'eleito' : '';
-                const badge = c.eleito ? '<div class="badge-eleito">🏆 Matematicamente Eleito</div>' : '';
-
-                grid.innerHTML += `
-                    <div class="cand-card ${isEleito}">
-                        ${badge}
-                        <div class="cand-num">Nº ${c.numero}</div>
-                        <div class="cand-nome">${c.nome}</div>
-                        <div class="cand-partido">${c.partido}</div>
-                        <button class="btn-primary" style="margin-top: 14px;" onclick="votarCandidato('${key}', '${c.nome}')">VOTAR</button>
-                    </div>
-                `;
-            });
-        }
-
-        function votarCandidato(key, nome) {
-            if (confirm(`Confirma o seu voto para ${nome}?`)) {
-                const currentVotes = candidatosData[key].votos || 0;
-                db.ref('candidatos/' + key + '/votos').set(currentVotes + 1)
-                    .then(() => alert('✅ Voto computado com sucesso!'))
-                    .catch(err => alert('Erro ao registrar voto: ' + err.message));
-            }
-        }
-
-        // TELA DE APURAÇÃO
-        function renderizarApuracao() {
+        function renderizarApuracao(candidatosData) {
             const grid = document.getElementById('listaApuracaoGrid');
             grid.innerHTML = '';
 
@@ -250,11 +87,10 @@
             document.getElementById('totalVotosDisplay').innerText = `Total de Votos: ${totalVotos}`;
 
             if (keys.length === 0) {
-                grid.innerHTML = '<p style="color: #64748b;">Nenhum candidato cadastrado.</p>';
+                grid.innerHTML = '<p style="color: #64748b; font-size: 15px;">Aguardando início da apuração...</p>';
                 return;
             }
 
-            // Ordena candidatos por número de votos (maior para o menor)
             const sortedKeys = keys.sort((a, b) => (candidatosData[b].votos || 0) - (candidatosData[a].votos || 0));
 
             sortedKeys.forEach(key => {
@@ -270,7 +106,7 @@
                         <div class="cand-num">Nº ${c.numero}</div>
                         <div class="cand-nome">${c.nome}</div>
                         <div class="cand-partido">${c.partido}</div>
-                        <div class="cand-votos">${votos} Votos <span style="font-size: 15px; color: #2563eb;">(${pct}%)</span></div>
+                        <div class="cand-votos">${votos} Votos <span style="font-size: 16px; color: #2563eb;">(${pct}%)</span></div>
                         
                         <div class="progress-bar-bg">
                             <div class="progress-bar-fill ${isEleito}" style="width: ${pct}%;"></div>
@@ -278,88 +114,6 @@
                     </div>
                 `;
             });
-        }
-
-        // PAINEL GERENCIADOR / ADMIN
-        function renderizarAdmin() {
-            const tbody = document.getElementById('tbodyAdminCandidatos');
-            tbody.innerHTML = '';
-
-            const keys = Object.keys(candidatosData);
-            keys.forEach(key => {
-                const c = candidatosData[key];
-                const isEleito = c.eleito;
-                const statusHtml = isEleito 
-                    ? '<span class="badge-eleito" style="font-size: 10px;">ELEITO</span>' 
-                    : '<span style="color: #64748b; font-weight: bold;">Em Disputa</span>';
-
-                const btnElegerToggle = isEleito
-                    ? `<button class="btn-warning btn-sm" onclick="toggleEleito('${key}', false)">↩️ Remover Eleito</button>`
-                    : `<button class="btn-success btn-sm" onclick="toggleEleito('${key}', true)">🏆 Declarar Eleito</button>`;
-
-                tbody.innerHTML += `
-                    <tr>
-                        <td><strong>${c.numero}</strong></td>
-                        <td>${c.nome} (${c.partido})</td>
-                        <td><strong>${c.votos || 0}</strong></td>
-                        <td>${statusHtml}</td>
-                        <td>
-                            <div style="display: flex; gap: 6px;">
-                                ${btnElegerToggle}
-                                <button class="btn-danger btn-sm" onclick="excluirCandidato('${key}')">🗑️ Excluir</button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            });
-        }
-
-        function cadastrarCandidato() {
-            const num = document.getElementById('candNumeroInput').value.trim();
-            const nome = document.getElementById('candNomeInput').value.trim();
-            const partido = document.getElementById('candPartidoInput').value.trim();
-
-            if (!num || !nome) { alert('Preencha o número e o nome do candidato!'); return; }
-
-            const newRef = candidatosRef.push();
-            newRef.set({
-                numero: num,
-                nome: nome,
-                partido: partido || 'Independente',
-                votos: 0,
-                eleito: false
-            }).then(() => {
-                document.getElementById('candNumeroInput').value = '';
-                document.getElementById('candNomeInput').value = '';
-                document.getElementById('candPartidoInput').value = '';
-                alert('Candidato cadastrado com sucesso!');
-            });
-        }
-
-        // DECLARAR ELEITO (SEM FECHAR VOTAÇÃO)
-        function toggleEleito(key, status) {
-            db.ref('candidatos/' + key + '/eleito').set(status)
-                .then(() => {
-                    if (status) {
-                        alert('🏆 Candidato declarado MATEMATICAMENTE ELEITO!\nA votação continua aberta e computando votos em tempo real.');
-                    }
-                });
-        }
-
-        function excluirCandidato(key) {
-            if (confirm('Deseja excluir este candidato?')) {
-                candidatosRef.child(key).remove();
-            }
-        }
-
-        function ZerarVotacao() {
-            if (confirm('ATENÇÃO: Deseja zerar os votos de TODOS os candidatos?')) {
-                const keys = Object.keys(candidatosData);
-                keys.forEach(k => {
-                    db.ref('candidatos/' + k + '/votos').set(0);
-                    db.ref('candidatos/' + k + '/eleito').set(false);
-                });
-            }
         }
     </script>
 </body>
