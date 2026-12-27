@@ -66,7 +66,6 @@ input:focus, select:focus { border-color: #2563eb; }
 .legend-color { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
 .status-eleito-banner { background: #dcfce7; border: 2px solid #16a34a; color: #15803d; padding: 16px 20px; border-radius: 14px; font-weight: 800; text-align: center; font-size: 17px; margin-bottom: 20px; display: none; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15); }
 
-/* IMPRESSÃO DA ATA DETALHADA */
 #ataImpressaoContainer { display: none; }
 @media print {
     body.modo-impressao-ata * { visibility: hidden; }
@@ -166,13 +165,12 @@ input:focus, select:focus { border-color: #2563eb; }
 <div id="ataImpressaoContainer"></div>
 
 <script>
-    // Configuração do Firebase Realtime Database
     const firebaseConfig = {
         apiKey: "AIzaSyCPLC6xUYNAVm4bDGQQvHuT0dY99h45Wbc",
         authDomain: "[suspicious link removed]",
         databaseURL: "[suspicious link removed]",
         projectId: "eleicoes-dc625",
-        storageBucket: "[suspicious link removed]",
+        storageBucket: "eleicoes-dc625.firebasestorage.app",
         messagingSenderId: "1053082482795",
         appId: "1:1053082482795:web:8467540bee6a2fca8ad92e"
     };
@@ -221,7 +219,7 @@ input:focus, select:focus { border-color: #2563eb; }
         if (!eleicoes || eleicoes.length === 0) {
             criarEleicaoPadrao();
         } else {
-            eleicaoAtivaId = ativaId || (eleicoes.length > 0 ? eleicoes.id : null);
+            eleicaoAtivaId = ativaId || (eleicoes.length > 0 ? eleicoes[0].id : null);
         }
         renderizarListaEleicoes();
     }
@@ -364,8 +362,8 @@ input:focus, select:focus { border-color: #2563eb; }
         if (confirm('Deseja realmente excluir esta eleição?')) {
             eleicoes = eleicoes.filter(e => e.id !== id);
             if (eleicaoAtivaId === id && eleicoes.length > 0) {
-                eleicaoAtivaId = eleicoes.id;
-                transmitirParaPublico(eleicoes);
+                eleicaoAtivaId = eleicoes[0].id;
+                transmitirParaPublico(eleicoes[0]);
             }
             salvarListaNoStorage();
             renderizarListaEleicoes();
@@ -374,13 +372,13 @@ input:focus, select:focus { border-color: #2563eb; }
 
     function getEleicaoAtual() {
         if (!eleicoes || eleicoes.length === 0) return null;
-        return eleicoes.find(e => e.id === eleicaoEditandoId) || eleicoes;
+        return eleicoes.find(e => e.id === eleicaoEditandoId) || eleicoes[0];
     }
 
     function getCargoAtual() {
         const eleicao = getEleicaoAtual();
         if (!eleicao || !eleicao.cargos || !Array.isArray(eleicao.cargos) || eleicao.cargos.length === 0) return null;
-        return eleicao.cargos.find(c => c.id === cargoAtivoId) || eleicao.cargos;
+        return eleicao.cargos.find(c => c.id === cargoAtivoId) || eleicao.cargos[0];
     }
 
     function abrirEdicao(id) {
@@ -392,7 +390,7 @@ input:focus, select:focus { border-color: #2563eb; }
                 id: 'cargo_1', nome: 'Cargo Principal', vagas: 1, turno: '1', totalEleitores: 100, brancos: 0, nulos: 0, candidatos: [], historico: []
             }];
         }
-        cargoAtivoId = eleicao.cargos.id;
+        cargoAtivoId = eleicao.cargos[0].id;
         document.getElementById('viewLista').style.display = 'none';
         document.getElementById('viewDetalhes').style.display = 'block';
         document.getElementById('detalhesTitulo').innerText = eleicao.tituloEleicao;
@@ -459,7 +457,7 @@ input:focus, select:focus { border-color: #2563eb; }
         if (eleicao.cargos.length <= 1) { alert('A eleição deve ter ao menos um cargo!'); return; }
         if (confirm('Excluir este cargo?')) {
             eleicao.cargos = eleicao.cargos.filter(c => c.id !== cargoAtivoId);
-            cargoAtivoId = eleicao.cargos.id;
+            cargoAtivoId = eleicao.cargos[0].id;
             renderizarAbasCargos();
             carregarDadosCargoForm();
             salvarEMultipulicarVotos(false);
@@ -494,15 +492,15 @@ input:focus, select:focus { border-color: #2563eb; }
         const ordenados = [...candidatos].sort((a, b) => (b.votos || 0) - (a.votos || 0));
         const totalVotosComputados = ordenados.reduce((acc, c) => acc + (c.votos || 0), 0) + brancos + nulos;
         const votosRestantes = Math.max(0, totalEleitores - totalVotosComputados);
-        const totalValidos = ordenados.reduce((acc, c) => acc + (c.votos || 0), 0);
+        const maxValidosPossiveis = totalEleitores - brancos - nulos;
 
-        if (totalValidos === 0) return [];
+        if (ordenados[0].votos === 0) return [];
 
         if (numVagas === 1) {
-            const primeiro = ordenados;
+            const primeiro = ordenados[0];
             const segundo = ordenados[1] || { votos: 0 };
             
-            const temMaioriaAbsoluta = totalValidos > 0 && primeiro.votos > (totalValidos / 2);
+            const temMaioriaAbsoluta = maxValidosPossiveis > 0 && primeiro.votos > (maxValidosPossiveis / 2);
             const inalcansavel = primeiro.votos > (segundo.votos + votosRestantes);
 
             if (primeiro.votos > 0 && (temMaioriaAbsoluta || inalcansavel)) {
@@ -782,7 +780,6 @@ input:focus, select:focus { border-color: #2563eb; }
         if (alertar) alert('Apuração atualizada com sucesso!');
     }
 
-    // DESENHO ROBUSTO DO GRÁFICO ADMIN
     function desenharGraficoAdmin(historico, candidatosAtuais) {
         const canvas = document.getElementById('graficoAdmin');
         const legendContainer = document.getElementById('chartLegendContainer');
