@@ -13,7 +13,7 @@
 
         .container { max-width: 1040px; margin: 0 auto; }
 
-        /* CABEÇALHO ESCURO DE ALTO IMPACTO */
+        /* CABEÇALHO ESCURO OFICIAL */
         header { background: #081d38; color: #ffffff; padding: 28px; border-radius: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; box-shadow: 0 10px 30px rgba(8, 29, 56, 0.2); margin-bottom: 24px; border: 1px solid #1e293b; }
         .header-brand h1 { font-size: 26px; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 12px; }
         .header-brand p { font-size: 14px; color: #94a3b8; margin-top: 6px; font-weight: 600; }
@@ -102,7 +102,7 @@
             authDomain: "[suspicious link removed]",
             databaseURL: "[suspicious link removed]",
             projectId: "eleicoes-dc625",
-            storageBucket: "[suspicious link removed]",
+            storageBucket: "eleicoes-dc625.firebasestorage.app",
             messagingSenderId: "1053082482795",
             appId: "1:1053082482795:web:8467540bee6a2fca8ad92e"
         };
@@ -158,7 +158,7 @@
             }
         });
 
-        // REGRA AUTOMÁTICA DE MATEMATICAMENTE ELEITO
+        // CÁLCULO MATEMÁTICO AUTOMÁTICO DE ELEITO
         function calcularEleitosAutomatico(cargo) {
             if (!cargo || !cargo.candidatos || cargo.candidatos.length === 0) return new Set();
             
@@ -171,17 +171,17 @@
             const ordenados = [...candidatos].sort((a, b) => (b.votos || 0) - (a.votos || 0));
             const totalVotosComputados = ordenados.reduce((acc, c) => acc + (c.votos || 0), 0) + brancos + nulos;
             const votosRestantes = Math.max(0, totalEleitores - totalVotosComputados);
-            const totalValidos = ordenados.reduce((acc, c) => acc + (c.votos || 0), 0);
+            const maxValidosPossiveis = totalEleitores - brancos - nulos;
 
-            if (totalValidos === 0) return new Set();
+            if (ordenados[0].votos === 0) return new Set();
 
             const eleitosIds = new Set();
 
             if (numVagas === 1) {
-                const primeiro = ordenados;
+                const primeiro = ordenados[0];
                 const segundo = ordenados[1] || { votos: 0 };
                 
-                const temMaioriaAbsoluta = totalValidos > 0 && primeiro.votos > (totalValidos / 2);
+                const temMaioriaAbsoluta = maxValidosPossiveis > 0 && primeiro.votos > (maxValidosPossiveis / 2);
                 const inalcansavel = primeiro.votos > (segundo.votos + votosRestantes);
 
                 if (primeiro.votos > 0 && (temMaioriaAbsoluta || inalcansavel)) {
