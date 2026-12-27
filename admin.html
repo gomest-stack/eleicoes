@@ -62,8 +62,7 @@ input:focus, select:focus { border-color: #2563eb; }
 .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #334155; }
 .legend-color { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
 
-/* AVISO DISCRETO E PEQUENO NO ADMIN QUE JÁ TEM VENCEDOR */
-.small-winner-badge { display: none; background: #f0fdf4; border: 1px solid #86efac; color: #166534; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 8px; margin-bottom: 12px; text-align: center; }
+.small-winner-badge { display: none; background: #f0fdf4; border: 1px solid #86efac; color: #166534; font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 8px; margin-bottom: 12px; text-align: center; }
 
 #ataImpressaoContainer { display: none; }
 @media print {
@@ -76,7 +75,6 @@ input:focus, select:focus { border-color: #2563eb; }
 <body>
 
 <div class="admin-card">
-    <!-- VISÃO 1: LISTA DE ELEIÇÕES -->
     <div id="viewLista">
         <div class="header-title">
             <h1>📁 Gerenciador de Eleições</h1>
@@ -88,7 +86,6 @@ input:focus, select:focus { border-color: #2563eb; }
         <div id="listaEleicoesContainer"></div>
     </div>
 
-    <!-- VISÃO 2: DETALHES E EDIÇÃO DA ELEIÇÃO -->
     <div id="viewDetalhes" style="display: none;">
         <div class="header-title">
             <button class="btn-back" onclick="voltarParaLista()">← Voltar para Lista</button>
@@ -96,8 +93,6 @@ input:focus, select:focus { border-color: #2563eb; }
         </div>
 
         <div id="turnoInfo" class="badge-turno-info">Fase Atual: 1º TURNO</div>
-
-        <!-- AVISO PEQUENO DE VENCEDOR DEFINIDO NO ADMIN -->
         <div id="smallWinnerBadge" class="small-winner-badge"></div>
 
         <div class="control-btns">
@@ -166,7 +161,7 @@ input:focus, select:focus { border-color: #2563eb; }
 
 <script>
     const PROJECT_ID = "eleicoes-dc625";
-    const DB_HOST = PROJECT_ID + "-default-rtdb.firebaseio.com";
+    const DB_HOST = PROJECT_ID + "-default-rtdb" + ".firebaseio.com";
     
     const firebaseConfig = {
         apiKey: "AIzaSyCPLC6xUYNAVm4bDGQQvHuT0dY99h45Wbc",
@@ -207,9 +202,7 @@ input:focus, select:focus { border-color: #2563eb; }
                 if (val && Array.isArray(val) && val.length > 0) {
                     eleicoes = val;
                     renderizarListaEleicoes();
-                    if (eleicaoEditandoId) {
-                        carregarDadosCargoForm();
-                    }
+                    if (eleicaoEditandoId) carregarDadosCargoForm();
                 }
             });
 
@@ -480,7 +473,6 @@ input:focus, select:focus { border-color: #2563eb; }
         carregarDadosCargoForm();
     }
 
-    // REGRA MATEMÁTICA AUTOMÁTICA DE ELEITO
     function calcularEleitosAutomatico(cargo) {
         if (!cargo || !cargo.candidatos || cargo.candidatos.length === 0) return [];
         
@@ -534,7 +526,6 @@ input:focus, select:focus { border-color: #2563eb; }
 
         const eleitos = calcularEleitosAutomatico(cargo);
 
-        // AVISO PEQUENO E DISCRETO NO ADMIN
         const smallBadge = document.getElementById('smallWinnerBadge');
         if (smallBadge) {
             if (eleitos.length > 0) {
@@ -570,9 +561,8 @@ input:focus, select:focus { border-color: #2563eb; }
         if (elNulos) elNulos.value = cargo.nulos || 0;
 
         const btnTurno = document.getElementById('btnAvancarTurno');
-        if (btnTurno) {
-            btnTurno.style.display = (numVagas > 1) ? 'none' : 'block';
-        }
+        if (btnTurno) btnTurno.style.display = (numVagas > 1) ? 'none' : 'block';
+
         renderizarFormularioCandidatos();
     }
 
@@ -598,7 +588,7 @@ input:focus, select:focus { border-color: #2563eb; }
                         ? `<img id="preview-${index}" src="${cand.foto}" class="preview-img-admin" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="preview-img-admin" style="display:none;">👤</div>` 
                         : `<div id="preview-${index}" class="preview-img-admin">👤</div>`}
                     <span id="photo-status-${index}" class="photo-status" style="color: ${temFoto ? '#16a34a' : '#64748b'};">
-                        ${temFoto ? '✓ Foto Carregada' : 'Sem foto'}
+                        ${temFoto ? '✓ Foto OK' : 'Sem foto'}
                     </span>
                 </div>
                 <div>
@@ -796,19 +786,18 @@ input:focus, select:focus { border-color: #2563eb; }
         ctx.scale(dpr, dpr);
 
         ctx.clearRect(0, 0, width, height);
-
         if (legendContainer) legendContainer.innerHTML = '';
 
         if (!historico || historico.length === 0) {
             ctx.fillStyle = '#64748b'; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('Nenhum histórico de votos registrado ainda. Clique em "Atualizar Apuração" para gerar pontos no gráfico.', width / 2, height / 2);
+            ctx.fillText('Nenhum histórico de votos registrado ainda. Clique em "Atualizar Apuração" para gerar o gráfico.', width / 2, height / 2);
             return;
         }
 
         const nomesCandidatos = (candidatosAtuais || []).map(c => c.nome);
         if (nomesCandidatos.length === 0) return;
 
-        const cores = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#9333ea', '#081d38', '#ec4899', '#0288d1'];
+        const cores = ['#0288d1', '#dc2626', '#16a34a', '#d97706', '#9333ea', '#081d38', '#ec4899', '#00b4d8'];
 
         if (legendContainer) {
             nomesCandidatos.forEach((nome, idx) => {
@@ -871,7 +860,6 @@ input:focus, select:focus { border-color: #2563eb; }
             pontos.forEach(p => {
                 ctx.fillStyle = '#ffffff'; ctx.strokeStyle = cor; ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                
                 ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText(p.votos, p.x, p.y - 8);
             });
