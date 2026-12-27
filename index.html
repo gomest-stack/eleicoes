@@ -13,7 +13,7 @@
 
         .container { max-width: 960px; margin: 0 auto; }
 
-        /* CABEÇALHO OFICIAL ESTILO TSE */
+        /* CABEÇALHO ESTILO TSE */
         header { background: linear-gradient(135deg, #0b2240 0%, #003366 100%); color: #ffffff; padding: 26px 30px; border-radius: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; box-shadow: 0 10px 25px rgba(0, 43, 91, 0.25); margin-bottom: 22px; border-bottom: 4px solid #0288d1; }
         .header-brand h1 { font-size: 25px; font-weight: 800; color: #ffffff; letter-spacing: -0.5px; }
         .header-brand p { font-size: 13px; color: #94a3b8; margin-top: 5px; font-weight: 600; }
@@ -25,14 +25,20 @@
         .status-ABERTA { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
         .status-FECHADA { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
-        .cargos-tabs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 22px; }
+        .cargos-tabs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; }
         .btn-cargo { padding: 12px 22px; border-radius: 12px; border: 2px solid #cbd5e1; background: #ffffff; font-weight: 800; font-size: 15px; color: #475569; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
         .btn-cargo.active { background: #003366; color: white; border-color: #003366; box-shadow: 0 4px 12px rgba(0, 51, 102, 0.25); }
 
-        /* LISTA EM FILA VERTICAL - INSPIRADA NO TSE */
+        /* SELETOR DE TURNOS PARA O ELEITOR */
+        .turno-selector-bar { display: flex; gap: 10px; background: #e2e8f0; padding: 6px; border-radius: 12px; margin-bottom: 22px; width: fit-content; }
+        .btn-turno-select { padding: 8px 18px; border: none; border-radius: 8px; font-weight: 800; font-size: 13px; color: #475569; background: transparent; cursor: pointer; }
+        .btn-turno-select.active { background: #ffffff; color: #003366; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+
+        /* FILA VERTICAL EM RANKING */
         .list-candidates-vertical { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
         .cand-row-card { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 18px; padding: 22px 26px; display: flex; align-items: center; gap: 20px; transition: all 0.2s; box-shadow: 0 4px 14px rgba(0,0,0,0.03); position: relative; flex-wrap: wrap; }
         .cand-row-card.eleito { border: 3px solid #16a34a; background: #f0fdf4; }
+        .cand-row-card.classificado { border: 3px solid #d97706; background: #fffbeb; }
 
         .rank-number { font-size: 22px; font-weight: 900; color: #64748b; min-width: 32px; text-align: center; }
         .photo-img-row { width: 78px; height: 78px; border-radius: 50%; object-fit: cover; border: 3px solid #003366; background: #e2e8f0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 36px; }
@@ -40,9 +46,11 @@
 
         .cand-info-main { flex: 1; min-width: 220px; }
         .cand-nome-row { font-size: 21px; font-weight: 800; color: #0b2240; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+        
         .badge-eleito-inline { background: #16a34a; color: white; font-weight: 800; font-size: 11px; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; animation: pulse 2s infinite; letter-spacing: 0.5px; }
+        .badge-classificado-inline { background: #d97706; color: white; font-weight: 800; font-size: 11px; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
 
-        /* PORCENTAGEM GIGANTE EM DESTAQUE (REQUISITO TSE) */
+        /* PORCENTAGEM GIGANTE EM DESTAQUE */
         .cand-votes-box { text-align: right; min-width: 140px; }
         .cand-pct-destaque { font-size: 32px; font-weight: 900; color: #003366; line-height: 1; letter-spacing: -1px; }
         .cand-row-card.eleito .cand-pct-destaque { color: #15803d; }
@@ -51,15 +59,15 @@
         .progress-bar-bg { background: #e2e8f0; border-radius: 10px; height: 12px; width: 100%; overflow: hidden; margin-top: 10px; }
         .progress-bar-fill { background: #0288d1; height: 100%; width: 0%; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
         .progress-bar-fill.eleito { background: #16a34a; }
+        .progress-bar-fill.classificado { background: #d97706; }
 
-        /* QUADRO ESTATÍSTICO ESTILO TSE */
+        /* QUADRO ESTATÍSTICO COMPLETO */
         .summary-box-complete { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 18px; padding: 22px; margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 14px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.03); }
         .summary-item label { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 4px; }
         .summary-item span { font-size: 19px; font-weight: 900; color: #0b2240; }
         .summary-item.highlight label { color: #d97706; }
         .summary-item.highlight span { color: #d97706; font-size: 21px; }
 
-        /* GRÁFICO TELA PÚBLICA */
         .chart-public-box { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 18px; padding: 22px; margin-top: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.03); }
         .chart-public-box h3 { font-size: 15px; color: #0b2240; margin-bottom: 14px; text-align: center; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
         .chart-legend-public { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 12px; }
@@ -70,7 +78,6 @@
 <body>
 
     <div class="container">
-        <!-- CABEÇALHO ESCURO TIPO TSE -->
         <header>
             <div class="header-brand">
                 <h1 id="eleicaoTituloDisplay">🗳️ RESULTADOS DA APURAÇÃO</h1>
@@ -91,11 +98,12 @@
         </div>
 
         <div id="cargosTabsContainer" class="cargos-tabs"></div>
+        <div id="turnoSelectorContainer" class="turno-selector-bar" style="display: none;"></div>
 
-        <!-- FILA DE CANDIDATOS EM RANKING -->
+        <!-- FILA DE CANDIDATOS EM RANKING VERTICAL -->
         <div id="gridCandidatosPublico" class="list-candidates-vertical"></div>
 
-        <!-- METRICAS COMPLETA DAS ELEIÇÕES -->
+        <!-- QUADRO ESTATÍSTICO ESTILO TSE -->
         <div class="summary-box-complete">
             <div class="summary-item">
                 <label>Eleitores Aptos</label>
@@ -123,7 +131,6 @@
             </div>
         </div>
 
-        <!-- GRÁFICO EM TEMPO REAL -->
         <div class="chart-public-box">
             <h3>Curva de Evolução dos Votos em Tempo Real</h3>
             <canvas id="graficoPublico" style="width: 100%; height: 260px;"></canvas>
@@ -155,6 +162,7 @@
 
         let eleicaoDados = null;
         let cargoIndexAtivo = 0;
+        let turnoExibicaoVisual = null; // '1' ou '2'
 
         function carregarDadosIniciais() {
             const local = localStorage.getItem('dadosApuracao');
@@ -196,9 +204,12 @@
             }
         });
 
-        function calcularEleitosAutomatico(cargo) {
-            if (!cargo || !cargo.candidatos || cargo.candidatos.length === 0) return new Set();
-            
+        // REGRA OFICIAL DE APURAÇÃO (EM APURAÇÃO VS ENCERRADA)
+        function calcularStatusCompleto(cargo, statusEleicao) {
+            if (!cargo || !cargo.candidatos || cargo.candidatos.length === 0) {
+                return { eleitosIds: new Set(), classificadosIds: new Set() };
+            }
+
             const totalEleitores = parseInt(cargo.totalEleitores) || 0;
             const brancos = parseInt(cargo.brancos) || 0;
             const nulos = parseInt(cargo.nulos) || 0;
@@ -206,35 +217,60 @@
 
             const candidatos = cargo.candidatos;
             const ordenados = [...candidatos].sort((a, b) => (b.votos || 0) - (a.votos || 0));
-            const totalVotosComputados = ordenados.reduce((acc, c) => acc + (c.votos || 0), 0) + brancos + nulos;
-            const votosRestantes = Math.max(0, totalEleitores - totalVotosComputados);
+            const totalValidos = ordenados.reduce((acc, c) => acc + (c.votos || 0), 0);
+            const totalComputados = totalValidos + brancos + nulos;
+            const votosRestantes = Math.max(0, totalEleitores - totalComputados);
             const maxValidosPossiveis = totalEleitores - brancos - nulos;
 
-            if (ordenados[0].votos === 0) return new Set();
-
             const eleitosIds = new Set();
+            const classificadosIds = new Set();
 
-            if (numVagas === 1) {
-                const primeiro = ordenados[0];
-                const segundo = ordenados[1] || { votos: 0 };
-                
-                const temMaioriaAbsoluta = maxValidosPossiveis > 0 && primeiro.votos > (maxValidosPossiveis / 2);
-                const inalcansavel = primeiro.votos > (segundo.votos + votosRestantes);
+            if (statusEleicao === 'ABERTA') {
+                if (totalValidos === 0) return { eleitosIds, classificadosIds };
 
-                if (primeiro.votos > 0 && (temMaioriaAbsoluta || inalcansavel)) {
-                    eleitosIds.add(primeiro.id);
+                if (numVagas === 1) {
+                    const primeiro = ordenados[0];
+                    const segundo = ordenados[1] || { votos: 0 };
+                    const temMaioriaAbsoluta = maxValidosPossiveis > 0 && primeiro.votos > (maxValidosPossiveis / 2);
+                    const inalcansavel = primeiro.votos > (segundo.votos + votosRestantes);
+
+                    if (primeiro.votos > 0 && (temMaioriaAbsoluta || inalcansavel)) {
+                        eleitosIds.add(primeiro.id);
+                    }
+                } else {
+                    const concorrenteForaVaga = ordenados[numVagas] || { votos: 0 };
+                    for (let i = 0; i < numVagas && i < ordenados.length; i++) {
+                        const cand = ordenados[i];
+                        if (cand.votos > 0 && cand.votos > (concorrenteForaVaga.votos + votosRestantes)) {
+                            eleitosIds.add(cand.id);
+                        }
+                    }
                 }
             } else {
-                const concorrenteForaVaga = ordenados[numVagas] || { votos: 0 };
-                for (let i = 0; i < numVagas && i < ordenados.length; i++) {
-                    const cand = ordenados[i];
-                    if (cand.votos > 0 && cand.votos > (concorrenteForaVaga.votos + votosRestantes)) {
-                        eleitosIds.add(cand.id);
+                // FECHADA
+                if (numVagas === 1) {
+                    const primeiro = ordenados[0];
+                    const segundo = ordenados[1] || { votos: 0 };
+
+                    if (cargo.turno === '2') {
+                        if (primeiro && primeiro.votos > 0) eleitosIds.add(primeiro.id);
+                    } else {
+                        const tem50MaisUm = totalValidos > 0 && primeiro.votos > (totalValidos / 2);
+                        if (tem50MaisUm) {
+                            eleitosIds.add(primeiro.id);
+                        } else {
+                            if (primeiro) classificadosIds.add(primeiro.id);
+                            if (segundo) classificadosIds.add(segundo.id);
+                        }
+                    }
+                } else {
+                    for (let i = 0; i < numVagas && i < ordenados.length; i++) {
+                        if (ordenados[i].votos > 0) eleitosIds.add(ordenados[i].id);
                     }
                 }
             }
 
-            return eleitosIds;
+            return { eleitosIds, classificadosIds };
         }
 
         function renderizarTelaPublica() {
@@ -251,10 +287,43 @@
             if (cargos.length === 0) return;
 
             if (cargoIndexAtivo >= cargos.length) cargoIndexAtivo = 0;
-            const cargo = cargos[cargoIndexAtivo];
+            const cargoLive = cargos[cargoIndexAtivo];
 
-            const numVagas = cargo.vagas || 1;
-            document.getElementById('faseTurnoDisplay').innerText = `${cargo.nome || 'Cargo Principal'} (${numVagas > 1 ? `${numVagas} Vagas` : `${cargo.turno || 1}º TURNO`})`;
+            // SELETOR DE 1º E 2º TURNO PARA O ELEITOR
+            const tem1TurnoSalvo = !!cargoLive.dados1Turno;
+            const turnoSelectorContainer = document.getElementById('turnoSelectorContainer');
+            
+            if (tem1TurnoSalvo || cargoLive.turno === '2') {
+                if (!turnoExibicaoVisual) turnoExibicaoVisual = cargoLive.turno || '1';
+                turnoSelectorContainer.style.display = 'flex';
+                turnoSelectorContainer.innerHTML = `
+                    <button class="btn-turno-select ${turnoExibicaoVisual === '1' ? 'active' : ''}" onclick="alternarVisaoTurno('1')">📊 1º Turno (Gravado)</button>
+                    <button class="btn-turno-select ${turnoExibicaoVisual === '2' ? 'active' : ''}" onclick="alternarVisaoTurno('2')">🗳️ 2º Turno ${cargoLive.turno === '2' ? '(Ao Vivo)' : ''}</button>
+                `;
+            } else {
+                turnoExibicaoVisual = '1';
+                turnoSelectorContainer.style.display = 'none';
+            }
+
+            let cargoVisual = cargoLive;
+            let statusVisual = eleicaoDados.status;
+
+            if (turnoExibicaoVisual === '1' && cargoLive.dados1Turno) {
+                cargoVisual = {
+                    nome: cargoLive.nome,
+                    vagas: cargoLive.vagas,
+                    turno: '1',
+                    totalEleitores: cargoLive.dados1Turno.totalEleitores || cargoLive.totalEleitores,
+                    brancos: cargoLive.dados1Turno.brancos,
+                    nulos: cargoLive.dados1Turno.nulos,
+                    candidatos: cargoLive.dados1Turno.candidatos,
+                    historico: cargoLive.dados1Turno.historico || []
+                };
+                statusVisual = 'FECHADA';
+            }
+
+            const numVagas = cargoVisual.vagas || 1;
+            document.getElementById('faseTurnoDisplay').innerText = `${cargoVisual.nome || 'Cargo Principal'} (${numVagas > 1 ? `${numVagas} Vagas` : `${cargoVisual.turno || 1}º TURNO`})`;
 
             const tabsContainer = document.getElementById('cargosTabsContainer');
             tabsContainer.innerHTML = '';
@@ -266,9 +335,9 @@
                 });
             }
 
-            const eleitosSet = calcularEleitosAutomatico(cargo);
-
-            const candidatos = (cargo.candidatos || []).slice().sort((a, b) => (b.votos || 0) - (a.votos || 0));
+            const resultadoStatus = calcularStatusCompleto(cargoVisual, statusVisual);
+            const candidatos = (cargoVisual.candidatos || []).slice().sort((a, b) => (b.votos || 0) - (a.votos || 0));
+            
             const container = document.getElementById('gridCandidatosPublico');
             container.innerHTML = '';
 
@@ -278,12 +347,19 @@
             candidatos.forEach((c, idx) => {
                 const votos = c.votos || 0;
                 
-                // CÁLCULO E FORMATO DE PORCENTAGEM COM 2 CASAS DECIMAIS E VÍRGULA (Ex: 67,89%)
+                // PORCENTAGEM COM 2 CASAS DECIMAIS E VÍRGULA
                 const pctVal = totalValidos > 0 ? (votos / totalValidos) * 100 : 0;
                 const pctStr = pctVal.toFixed(2).replace('.', ',') + '%';
                 
-                const isEleito = eleitosSet.has(c.id) || c.eleito === true;
-                const badge = isEleito ? '<span class="badge-eleito-inline">🏆 MATEMATICAMENTE ELEITO</span>' : '';
+                const isEleito = resultadoStatus.eleitosIds.has(c.id) || c.eleito === true;
+                const isClassificado = resultadoStatus.classificadosIds.has(c.id);
+
+                let badge = '';
+                if (isEleito) {
+                    badge = `<span class="badge-eleito-inline">${statusVisual === 'ABERTA' ? '🏆 MATEMATICAMENTE ELEITO' : '🏆 ELEITO'}</span>`;
+                } else if (isClassificado) {
+                    badge = `<span class="badge-classificado-inline">🔄 CLASSIFICADO PARA O 2º TURNO</span>`;
+                }
 
                 const temFoto = c.foto && c.foto.trim().length > 0;
                 const fotoHtml = temFoto 
@@ -291,7 +367,7 @@
                     : `<div class="photo-img-row">👤</div>`;
 
                 container.innerHTML += `
-                    <div class="cand-row-card ${isEleito ? 'eleito' : ''}">
+                    <div class="cand-row-card ${isEleito ? 'eleito' : (isClassificado ? 'classificado' : '')}">
                         <div class="rank-number">${idx + 1}º</div>
                         ${fotoHtml}
                         <div class="cand-info-main">
@@ -299,7 +375,7 @@
                                 ${c.nome} ${badge}
                             </div>
                             <div class="progress-bar-bg">
-                                <div class="progress-bar-fill ${isEleito ? 'eleito' : ''}" style="width: ${pctVal}%;"></div>
+                                <div class="progress-bar-fill ${isEleito ? 'eleito' : (isClassificado ? 'classificado' : '')}" style="width: ${pctVal}%;"></div>
                             </div>
                         </div>
                         <div class="cand-votes-box">
@@ -310,9 +386,9 @@
                 `;
             });
 
-            const totalEleitores = cargo.totalEleitores || 0;
-            const brancos = cargo.brancos || 0;
-            const nulos = cargo.nulos || 0;
+            const totalEleitores = cargoVisual.totalEleitores || 0;
+            const brancos = cargoVisual.brancos || 0;
+            const nulos = cargoVisual.nulos || 0;
             const totalApurado = totalValidos + brancos + nulos;
             const pctApuradoVal = totalEleitores > 0 ? (totalApurado / totalEleitores) * 100 : 0;
             const pctApuradoStr = pctApuradoVal.toFixed(2).replace('.', ',') + '%';
@@ -325,11 +401,17 @@
             document.getElementById('sumBrancos').innerText = brancos.toLocaleString('pt-BR');
             document.getElementById('sumNulos').innerText = nulos.toLocaleString('pt-BR');
 
-            desenharGraficoPublico(cargo.historico || [], cargo.candidatos || []);
+            desenharGraficoPublico(cargoVisual.historico || [], cargoVisual.candidatos || []);
         }
 
         function selecionarCargo(idx) {
             cargoIndexAtivo = idx;
+            turnoExibicaoVisual = null;
+            renderizarTelaPublica();
+        }
+
+        function alternarVisaoTurno(turno) {
+            turnoExibicaoVisual = turno;
             renderizarTelaPublica();
         }
 
