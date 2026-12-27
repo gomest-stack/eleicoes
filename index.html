@@ -29,25 +29,40 @@
         .btn-cargo { padding: 12px 22px; border-radius: 12px; border: 2px solid #cbd5e1; background: #ffffff; font-weight: 800; font-size: 15px; color: #475569; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
         .btn-cargo.active { background: #0288d1; color: white; border-color: #0288d1; box-shadow: 0 4px 12px rgba(2, 136, 209, 0.25); }
 
-        .grid-candidates { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 22px; }
-        .cand-card { background: #ffffff; border: 2px solid #cbd5e1; border-radius: 18px; padding: 24px; text-align: center; position: relative; transition: all 0.2s; box-shadow: 0 4px 14px rgba(0,0,0,0.04); }
-        .cand-card.eleito { border: 3px solid #16a34a; background: #f0fdf4; }
+        /* LISTA EM FILA VERTICAL (RANKING UM ABAIXO DO OUTRO) */
+        .list-candidates-vertical { display: flex; flex-direction: column; gap: 16px; margin-bottom: 26px; }
+        .cand-row-card { background: #ffffff; border: 2px solid #cbd5e1; border-radius: 18px; padding: 20px 24px; display: flex; align-items: center; gap: 20px; transition: all 0.2s; box-shadow: 0 4px 14px rgba(0,0,0,0.04); position: relative; flex-wrap: wrap; }
+        .cand-row-card.eleito { border: 3px solid #16a34a; background: #f0fdf4; }
 
-        .badge-eleito { background: #16a34a; color: white; font-weight: 800; font-size: 13px; padding: 8px 16px; border-radius: 30px; display: inline-block; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px; animation: pulse 2s infinite; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25); }
-        .photo-img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 4px solid #0288d1; background: #e2e8f0; margin: 0 auto 14px auto; display: flex; align-items: center; justify-content: center; font-size: 40px; }
-        .cand-card.eleito .photo-img { border-color: #16a34a; }
+        .rank-number { font-size: 24px; font-weight: 900; color: #64748b; min-width: 36px; text-align: center; }
+        .photo-img-row { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 3px solid #0288d1; background: #e2e8f0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+        .cand-row-card.eleito .photo-img-row { border-color: #16a34a; }
 
-        .cand-nome { font-size: 22px; font-weight: 800; color: #081d38; }
-        .cand-votos { font-size: 26px; font-weight: 900; color: #0f172a; margin-top: 10px; }
-        .cand-pct { font-size: 17px; color: #0288d1; font-weight: 800; }
+        .cand-info-main { flex: 1; min-width: 200px; }
+        .cand-nome-row { font-size: 20px; font-weight: 800; color: #081d38; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .badge-eleito-inline { background: #16a34a; color: white; font-weight: 800; font-size: 11px; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; animation: pulse 2s infinite; }
 
-        .progress-bar-bg { background: #e2e8f0; border-radius: 10px; height: 18px; width: 100%; overflow: hidden; margin-top: 14px; }
+        .cand-votes-box { text-align: right; min-width: 130px; }
+        .cand-votos-val { font-size: 24px; font-weight: 900; color: #0f172a; }
+        .cand-pct-val { font-size: 16px; color: #0288d1; font-weight: 800; }
+
+        .progress-bar-bg { background: #e2e8f0; border-radius: 10px; height: 14px; width: 100%; overflow: hidden; margin-top: 10px; }
         .progress-bar-fill { background: #0288d1; height: 100%; width: 0%; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
         .progress-bar-fill.eleito { background: #16a34a; }
 
-        .summary-box { background: #ffffff; border: 2px solid #cbd5e1; border-radius: 18px; padding: 22px; margin-top: 26px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.03); }
-        .summary-item label { font-size: 12px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 4px; }
+        /* CAIXA ESTATÍSTICA COMPLETA */
+        .summary-box-complete { background: #ffffff; border: 2px solid #cbd5e1; border-radius: 18px; padding: 22px; margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.03); }
+        .summary-item label { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 4px; }
         .summary-item span { font-size: 20px; font-weight: 900; color: #081d38; }
+        .summary-item.highlight label { color: #d97706; }
+        .summary-item.highlight span { color: #d97706; font-size: 22px; }
+
+        /* GRÁFICO TELA PÚBLICA */
+        .chart-public-box { background: #ffffff; border: 2px solid #cbd5e1; border-radius: 18px; padding: 22px; margin-top: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.03); }
+        .chart-public-box h3 { font-size: 16px; color: #081d38; margin-bottom: 14px; text-align: center; font-weight: 800; text-transform: uppercase; }
+        .chart-legend-public { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 12px; }
+        .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #334155; }
+        .legend-color { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
     </style>
 </head>
 <body>
@@ -74,9 +89,24 @@
         </div>
 
         <div id="cargosTabsContainer" class="cargos-tabs"></div>
-        <div id="gridCandidatosPublico" class="grid-candidates"></div>
 
-        <div class="summary-box">
+        <!-- LISTA EM FILA VERTICAL -->
+        <div id="gridCandidatosPublico" class="list-candidates-vertical"></div>
+
+        <!-- QUADRO ESTATÍSTICO COMPLETO -->
+        <div class="summary-box-complete">
+            <div class="summary-item">
+                <label>Eleitores Aptos</label>
+                <span id="sumEleitores">0</span>
+            </div>
+            <div class="summary-item">
+                <label>Total Apurado</label>
+                <span id="sumApurados">0 (0%)</span>
+            </div>
+            <div class="summary-item highlight">
+                <label>⏳ Falta Votar</label>
+                <span id="sumPendentes">0</span>
+            </div>
             <div class="summary-item">
                 <label>Votos Válidos</label>
                 <span id="sumValidos">0</span>
@@ -89,20 +119,26 @@
                 <label>Votos Nulos</label>
                 <span id="sumNulos">0</span>
             </div>
-            <div class="summary-item">
-                <label>Total de Eleitores</label>
-                <span id="sumEleitores">0</span>
-            </div>
+        </div>
+
+        <!-- GRÁFICO EM TEMPO REAL NA TELA PÚBLICA -->
+        <div class="chart-public-box">
+            <h3>Evolução da Votação em Tempo Real</h3>
+            <canvas id="graficoPublico" style="width: 100%; height: 260px;"></canvas>
+            <div id="chartLegendPublic" class="chart-legend-public"></div>
         </div>
     </div>
 
     <script>
+        const PROJECT_ID = "eleicoes-dc625";
+        const DB_HOST = PROJECT_ID + "-default-rtdb.firebaseio.com";
+
         const firebaseConfig = {
             apiKey: "AIzaSyCPLC6xUYNAVm4bDGQQvHuT0dY99h45Wbc",
-            authDomain: "[suspicious link removed]",
-            databaseURL: "[suspicious link removed]",
-            projectId: "eleicoes-dc625",
-            storageBucket: "eleicoes-dc625.firebasestorage.app",
+            authDomain: PROJECT_ID + ".firebaseapp.com",
+            databaseURL: "https://" + DB_HOST,
+            projectId: PROJECT_ID,
+            storageBucket: PROJECT_ID + ".firebasestorage.app",
             messagingSenderId: "1053082482795",
             appId: "1:1053082482795:web:8467540bee6a2fca8ad92e"
         };
@@ -158,7 +194,7 @@
             }
         });
 
-        // CÁLCULO MATEMÁTICO AUTOMÁTICO DE ELEITO
+        // REGRA AUTOMÁTICA DE MATEMATICAMENTE ELEITO
         function calcularEleitosAutomatico(cargo) {
             if (!cargo || !cargo.candidatos || cargo.candidatos.length === 0) return new Set();
             
@@ -232,44 +268,162 @@
             const eleitosSet = calcularEleitosAutomatico(cargo);
 
             const candidatos = (cargo.candidatos || []).slice().sort((a, b) => (b.votos || 0) - (a.votos || 0));
-            const grid = document.getElementById('gridCandidatosPublico');
-            grid.innerHTML = '';
+            const container = document.getElementById('gridCandidatosPublico');
+            container.innerHTML = '';
 
             let totalValidos = 0;
             candidatos.forEach(c => { totalValidos += (c.votos || 0); });
 
-            candidatos.forEach(c => {
+            candidatos.forEach((c, idx) => {
                 const votos = c.votos || 0;
                 const pct = totalValidos > 0 ? ((votos / totalValidos) * 100).toFixed(1) : '0.0';
                 const isEleito = eleitosSet.has(c.id) || c.eleito === true;
-                const badge = isEleito ? '<div class="badge-eleito">🏆 MATEMATICAMENTE ELEITO</div>' : '';
+                const badge = isEleito ? '<span class="badge-eleito-inline">🏆 MATEMATICAMENTE ELEITO</span>' : '';
 
                 const fotoHtml = c.foto && c.foto.length > 0
-                    ? `<img src="${c.foto}" class="photo-img">`
-                    : `<div class="photo-img">👤</div>`;
+                    ? `<img src="${c.foto}" class="photo-img-row">`
+                    : `<div class="photo-img-row">👤</div>`;
 
-                grid.innerHTML += `
-                    <div class="cand-card ${isEleito ? 'eleito' : ''}">
-                        ${badge}
+                container.innerHTML += `
+                    <div class="cand-row-card ${isEleito ? 'eleito' : ''}">
+                        <div class="rank-number">${idx + 1}º</div>
                         ${fotoHtml}
-                        <div class="cand-nome">${c.nome}</div>
-                        <div class="cand-votos">${votos.toLocaleString('pt-BR')} <span class="cand-pct">(${pct}%)</span></div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill ${isEleito ? 'eleito' : ''}" style="width: ${pct}%;"></div>
+                        <div class="cand-info-main">
+                            <div class="cand-nome-row">
+                                ${c.nome} ${badge}
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill ${isEleito ? 'eleito' : ''}" style="width: ${pct}%;"></div>
+                            </div>
+                        </div>
+                        <div class="cand-votes-box">
+                            <div class="cand-votos-val">${votos.toLocaleString('pt-BR')}</div>
+                            <div class="cand-pct-val">${pct}% dos válidos</div>
                         </div>
                     </div>
                 `;
             });
 
+            const totalEleitores = cargo.totalEleitores || 0;
+            const brancos = cargo.brancos || 0;
+            const nulos = cargo.nulos || 0;
+            const totalApurado = totalValidos + brancos + nulos;
+            const pctApurado = totalEleitores > 0 ? ((totalApurado / totalEleitores) * 100).toFixed(1) : '0.0';
+            const pendentes = Math.max(0, totalEleitores - totalApurado);
+
+            document.getElementById('sumEleitores').innerText = totalEleitores.toLocaleString('pt-BR');
+            document.getElementById('sumApurados').innerText = `${totalApurado.toLocaleString('pt-BR')} (${pctApurado}%)`;
+            document.getElementById('sumPendentes').innerText = pendentes.toLocaleString('pt-BR');
             document.getElementById('sumValidos').innerText = totalValidos.toLocaleString('pt-BR');
-            document.getElementById('sumBrancos').innerText = (cargo.brancos || 0).toLocaleString('pt-BR');
-            document.getElementById('sumNulos').innerText = (cargo.nulos || 0).toLocaleString('pt-BR');
-            document.getElementById('sumEleitores').innerText = (cargo.totalEleitores || 0).toLocaleString('pt-BR');
+            document.getElementById('sumBrancos').innerText = brancos.toLocaleString('pt-BR');
+            document.getElementById('sumNulos').innerText = nulos.toLocaleString('pt-BR');
+
+            desenharGraficoPublico(cargo.historico || [], cargo.candidatos || []);
         }
 
         function selecionarCargo(idx) {
             cargoIndexAtivo = idx;
             renderizarTelaPublica();
+        }
+
+        function desenharGraficoPublico(historico, candidatosAtuais) {
+            const canvas = document.getElementById('graficoPublico');
+            const legendContainer = document.getElementById('chartLegendPublic');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            const rect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: 600 };
+            const width = Math.max(300, rect.width - 44);
+            const height = 260;
+            
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            canvas.style.width = width + 'px';
+            canvas.style.height = height + 'px';
+            ctx.scale(dpr, dpr);
+
+            ctx.clearRect(0, 0, width, height);
+
+            if (legendContainer) legendContainer.innerHTML = '';
+
+            if (!historico || historico.length === 0) {
+                ctx.fillStyle = '#64748b'; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('Aguardando histórico de lançamentos para desenhar a curva de votos.', width / 2, height / 2);
+                return;
+            }
+
+            const nomesCandidatos = (candidatosAtuais || []).map(c => c.nome);
+            if (nomesCandidatos.length === 0) return;
+
+            const cores = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#9333ea', '#081d38', '#ec4899', '#0288d1'];
+
+            if (legendContainer) {
+                nomesCandidatos.forEach((nome, idx) => {
+                    const cor = cores[idx % cores.length];
+                    const item = document.createElement('div');
+                    item.className = 'legend-item';
+                    item.innerHTML = `<span class="legend-color" style="background: ${cor};"></span> <span>${nome}</span>`;
+                    legendContainer.appendChild(item);
+                });
+            }
+
+            let maxVotos = 1;
+            historico.forEach(h => {
+                if (h.votosPorCand) {
+                    nomesCandidatos.forEach(n => {
+                        const v = h.votosPorCand[n] || 0;
+                        if (v > maxVotos) maxVotos = v;
+                    });
+                }
+            });
+            maxVotos = Math.ceil(maxVotos * 1.15) || 5;
+
+            const paddingLeft = 45, paddingRight = 25, paddingTop = 30, paddingBottom = 40;
+            const w = width - paddingLeft - paddingRight;
+            const h = height - paddingTop - paddingBottom;
+
+            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '600 11px Segoe UI, sans-serif'; ctx.textAlign = 'right';
+            const numLinhas = 4;
+            for (let i = 0; i <= numLinhas; i++) {
+                const val = Math.round((maxVotos / numLinhas) * i);
+                const yPos = paddingTop + h - (i / numLinhas) * h;
+                ctx.beginPath(); ctx.moveTo(paddingLeft, yPos); ctx.lineTo(paddingLeft + w, yPos); ctx.stroke();
+                ctx.fillText(val.toLocaleString('pt-BR'), paddingLeft - 8, yPos + 4);
+            }
+
+            const totalPontos = historico.length;
+            const stepX = totalPontos > 1 ? w / (totalPontos - 1) : w / 2;
+            ctx.textAlign = 'center';
+            historico.forEach((hItem, i) => {
+                const x = totalPontos > 1 ? paddingLeft + (i * stepX) : paddingLeft + w / 2;
+                if (i === 0 || i === totalPontos - 1 || totalPontos <= 6 || i % Math.ceil(totalPontos / 5) === 0) {
+                    ctx.fillText(hItem.hora || '', x, paddingTop + h + 20);
+                }
+            });
+
+            nomesCandidatos.forEach((nome, idx) => {
+                const cor = cores[idx % cores.length];
+                ctx.strokeStyle = cor; ctx.lineWidth = 3; ctx.beginPath();
+                
+                const pontos = [];
+                historico.forEach((hItem, i) => {
+                    const votos = (hItem.votosPorCand && hItem.votosPorCand[nome] !== undefined) ? hItem.votosPorCand[nome] : 0;
+                    const x = totalPontos > 1 ? paddingLeft + (i * stepX) : paddingLeft + w / 2;
+                    const y = paddingTop + h - ((votos / maxVotos) * h);
+                    pontos.push({ x, y, votos });
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+
+                pontos.forEach(p => {
+                    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = cor; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    
+                    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(p.votos, p.x, p.y - 8);
+                });
+            });
         }
 
         carregarDadosIniciais();
