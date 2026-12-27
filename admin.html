@@ -44,8 +44,10 @@ input:focus, select:focus { border-color: #2563eb; }
 .btn-turno { background-color: #7c3aed; color: white; width: 100%; padding: 14px; font-size: 15px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; margin-bottom: 20px; }
 .btn-add-cand { background-color: #0288d1; color: white; padding: 14px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; width: 100%; margin-bottom: 20px; font-size: 15px; }
 .candidatos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin-bottom: 24px; }
-.cand-card-admin { background: #ffffff; padding: 24px; border-radius: 18px; border: 2px solid #cbd5e1; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+.cand-card-admin { background: #ffffff; padding: 24px; border-radius: 18px; border: 2px solid #cbd5e1; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); position: relative; }
 .cand-card-admin.eleito { border-color: #16a34a; background: #f0fdf4; }
+.badge-eleito-card { background: #16a34a; color: white; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; text-align: center; text-transform: uppercase; animation: pulse 2s infinite; }
+@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
 .cand-header-admin { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
 .cand-header-admin h3 { font-size: 18px; color: #081d38; font-weight: 800; }
 .photo-center { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 6px 0; }
@@ -59,6 +61,10 @@ input:focus, select:focus { border-color: #2563eb; }
 .btn-remove { background-color: #dc2626; color: white; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
 .chart-box-admin { background: #f8fafc; padding: 22px; border-radius: 16px; border: 2px solid #e2e8f0; margin-top: 24px; }
 .chart-box-admin h3 { font-size: 16px; color: #0f172a; margin-bottom: 14px; text-align: center; font-weight: 800; text-transform: uppercase; }
+.chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 12px; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #334155; }
+.legend-color { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.status-eleito-banner { background: #dcfce7; border: 2px solid #16a34a; color: #15803d; padding: 14px 18px; border-radius: 12px; font-weight: 800; text-align: center; font-size: 16px; margin-bottom: 20px; display: none; }
 
 /* IMPRESSÃO DA ATA DETALHADA */
 #ataImpressaoContainer { display: none; }
@@ -92,6 +98,8 @@ input:focus, select:focus { border-color: #2563eb; }
         </div>
 
         <div id="turnoInfo" class="badge-turno-info">Fase Atual: 1º TURNO</div>
+
+        <div id="statusEleitoBanner" class="status-eleito-banner"></div>
 
         <div class="control-btns">
             <button class="btn-open" onclick="setStatus('ABERTA')">Abrir Votação Geral</button>
@@ -144,7 +152,8 @@ input:focus, select:focus { border-color: #2563eb; }
 
             <div class="chart-box-admin">
                 <h3>Evolução dos Votos (Gráfico em Tempo Real)</h3>
-                <canvas id="graficoAdmin" style="width: 100%; height: 230px;"></canvas>
+                <canvas id="graficoAdmin" style="width: 100%; height: 260px;"></canvas>
+                <div id="chartLegendContainer" class="chart-legend"></div>
             </div>
 
             <button type="button" class="btn-save-master" onclick="salvarEMultipulicarVotos(true)">⚡ ATUALIZAR APURAÇÃO (LANÇAR VOTOS)</button>
@@ -174,9 +183,7 @@ input:focus, select:focus { border-color: #2563eb; }
             firebase.initializeApp(firebaseConfig);
             db = firebase.database();
         }
-    } catch(e) {
-        console.warn("Firebase warning:", e);
-    }
+    } catch(e) { console.warn("Firebase Init Error:", e); }
 
     let eleicoes = [];
     let eleicaoAtivaId = null;
@@ -199,6 +206,9 @@ input:focus, select:focus { border-color: #2563eb; }
                 if (val && Array.isArray(val) && val.length > 0) {
                     eleicoes = val;
                     renderizarListaEleicoes();
+                    if (eleicaoEditandoId) {
+                        carregarDadosCargoForm();
+                    }
                 }
             });
 
@@ -469,10 +479,73 @@ input:focus, select:focus { border-color: #2563eb; }
         carregarDadosCargoForm();
     }
 
+    // CÁLCULO AUTOMÁTICO DE MATEMATICAMENTE ELEITO
+    function calcularEleitosAutomatico(cargo) {
+        if (!cargo || !cargo.candidatos || cargo.candidatos.length === 0) return [];
+        
+        const totalEleitores = parseInt(cargo.totalEleitores) || 0;
+        const brancos = parseInt(cargo.brancos) || 0;
+        const nulos = parseInt(cargo.nulos) || 0;
+        const numVagas = parseInt(cargo.vagas) || 1;
+
+        const candidatos = cargo.candidatos;
+        candidatos.forEach(c => c.eleito = false);
+
+        const ordenados = [...candidatos].sort((a, b) => (b.votos || 0) - (a.votos || 0));
+        const totalVotosComputados = ordenados.reduce((acc, c) => acc + (c.votos || 0), 0) + brancos + nulos;
+        const votosRestantes = Math.max(0, totalEleitores - totalVotosComputados);
+        const totalValidos = ordenados.reduce((acc, c) => acc + (c.votos || 0), 0);
+
+        if (totalValidos === 0) return [];
+
+        if (numVagas === 1) {
+            const primeiro = ordenados;
+            const segundo = ordenados[1] || { votos: 0 };
+            
+            // Regras de Matematicamente Eleito (50%+1 dos votos válidos ou impossibilidade matemática de virada)
+            const temMaioriaAbsoluta = totalValidos > 0 && primeiro.votos > (totalValidos / 2);
+            const inalcansavel = primeiro.votos > (segundo.votos + votosRestantes);
+
+            if (primeiro.votos > 0 && (temMaioriaAbsoluta || inalcansavel)) {
+                primeiro.eleito = true;
+                return [primeiro];
+            }
+        } else {
+            // Múltiplas Vagas: Os N primeiros que não podem ser ultrapassados pelo (N+1)º colocado
+            const eleitos = [];
+            const concorrenteForaVaga = ordenados[numVagas] || { votos: 0 };
+            
+            for (let i = 0; i < numVagas && i < ordenados.length; i++) {
+                const cand = ordenados[i];
+                if (cand.votos > 0 && cand.votos > (concorrenteForaVaga.votos + votosRestantes)) {
+                    cand.eleito = true;
+                    eleitos.push(cand);
+                }
+            }
+            return eleitos;
+        }
+
+        return [];
+    }
+
     function carregarDadosCargoForm() {
         const eleicao = getEleicaoAtual();
         const cargo = getCargoAtual();
         if (!cargo || !eleicao) return;
+
+        const eleitos = calcularEleitosAutomatico(cargo);
+
+        const banner = document.getElementById('statusEleitoBanner');
+        if (banner) {
+            if (eleitos.length > 0) {
+                const nomes = eleitos.map(e => e.nome).join(', ');
+                banner.innerHTML = `🏆 <strong>MATEMATICAMENTE ELEITO(A):</strong> ${nomes}`;
+                banner.style.display = 'block';
+            } else {
+                banner.style.display = 'none';
+            }
+        }
+
         const numVagas = cargo.vagas || 1;
         
         const elNome = document.getElementById('nomeCargoDisplay');
@@ -525,6 +598,7 @@ input:focus, select:focus { border-color: #2563eb; }
                     <h3>#${index + 1}</h3>
                     ${cargo.candidatos.length > 2 ? `<button type="button" class="btn-remove" onclick="removerCandidato(${index})">Excluir</button>` : ''}
                 </div>
+                ${isEleito ? '<div class="badge-eleito-card">🏆 MATEMATICAMENTE ELEITO</div>' : ''}
                 <div class="photo-center">
                     ${temFoto 
                         ? `<img id="preview-${index}" src="${cand.foto}" class="preview-img-admin" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="preview-img-admin" style="display:none;">👤</div>` 
@@ -553,23 +627,10 @@ input:focus, select:focus { border-color: #2563eb; }
                     <label>➕ Adicionar Votos neste Lançamento:</label>
                     <input type="number" id="add-votos-${index}" class="input-add-votos" placeholder="+ Qtd de Votos" min="1">
                 </div>
-                <button type="button" class="btn-action ${isEleito ? 'btn-edit' : 'btn-live'}" style="margin-top: 10px; width: 100%;" onclick="toggleEleitoCandidato(${index})">
-                    ${isEleito ? '↩️ Remover Status Eleito' : '🏆 Declarar Matematicamente Eleito'}
-                </button>
             `;
             container.appendChild(box);
         });
         desenharGraficoAdmin(cargo.historico || [], cargo.candidatos || []);
-    }
-
-    function toggleEleitoCandidato(index) {
-        sincronizarCampos();
-        const cargo = getCargoAtual();
-        if (cargo && cargo.candidatos && cargo.candidatos[index]) {
-            cargo.candidatos[index].eleito = !cargo.candidatos[index].eleito;
-            salvarEMultipulicarVotos(false);
-            renderizarFormularioCandidatos();
-        }
     }
 
     function sincronizarCampos() {
@@ -600,6 +661,7 @@ input:focus, select:focus { border-color: #2563eb; }
                 if (elAdd) elAdd.value = '';
             });
         }
+        calcularEleitosAutomatico(cargo);
     }
 
     function sincronizarCamposEEnviar() {
@@ -722,25 +784,50 @@ input:focus, select:focus { border-color: #2563eb; }
         if (alertar) alert('Apuração atualizada com sucesso!');
     }
 
+    // CORREÇÃO COMPLETA DO GRÁFICO EM TEMPO REAL
     function desenharGraficoAdmin(historico, candidatosAtuais) {
         const canvas = document.getElementById('graficoAdmin');
+        const legendContainer = document.getElementById('chartLegendContainer');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
-        const width = canvas.parentElement ? (canvas.parentElement.clientWidth - 44 || 600) : 600;
-        const height = 230;
-        canvas.width = width; canvas.height = height;
+        
+        const rect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: 600 };
+        const width = Math.max(300, rect.width - 44);
+        const height = 260;
+        
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.scale(dpr, dpr);
+
         ctx.clearRect(0, 0, width, height);
 
+        if (legendContainer) legendContainer.innerHTML = '';
+
         if (!historico || historico.length === 0) {
-            ctx.fillStyle = '#64748b'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('Nenhum histórico de votos registrado ainda.', width / 2, height / 2);
+            ctx.fillStyle = '#64748b'; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Nenhum histórico de votos registrado ainda. Clique em "Atualizar Apuração" para gerar pontos no gráfico.', width / 2, height / 2);
             return;
         }
 
         const nomesCandidatos = (candidatosAtuais || []).map(c => c.nome);
         if (nomesCandidatos.length === 0) return;
 
-        const cores = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#9333ea'];
+        const cores = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#9333ea', '#081d38', '#ec4899', '#0288d1'];
+
+        // Renderizar Legenda
+        if (legendContainer) {
+            nomesCandidatos.forEach((nome, idx) => {
+                const cor = cores[idx % cores.length];
+                const item = document.createElement('div');
+                item.className = 'legend-item';
+                item.innerHTML = `<span class="legend-color" style="background: ${cor};"></span> <span>${nome}</span>`;
+                legendContainer.appendChild(item);
+            });
+        }
+
         let maxVotos = 1;
         historico.forEach(h => {
             if (h.votosPorCand) {
@@ -750,30 +837,56 @@ input:focus, select:focus { border-color: #2563eb; }
                 });
             }
         });
+        maxVotos = Math.ceil(maxVotos * 1.15) || 5;
 
-        const paddingLeft = 40, paddingRight = 20, paddingTop = 30, paddingBottom = 30;
+        const paddingLeft = 45, paddingRight = 25, paddingTop = 30, paddingBottom = 40;
         const w = width - paddingLeft - paddingRight;
         const h = height - paddingTop - paddingBottom;
 
-        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
-        for (let i = 0; i <= 3; i++) {
-            const yPos = paddingTop + h - (i / 3) * h;
+        // Linhas de Grade e Eixo Y
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '600 11px Segoe UI, sans-serif'; ctx.textAlign = 'right';
+        const numLinhas = 4;
+        for (let i = 0; i <= numLinhas; i++) {
+            const val = Math.round((maxVotos / numLinhas) * i);
+            const yPos = paddingTop + h - (i / numLinhas) * h;
             ctx.beginPath(); ctx.moveTo(paddingLeft, yPos); ctx.lineTo(paddingLeft + w, yPos); ctx.stroke();
+            ctx.fillText(val.toLocaleString('pt-BR'), paddingLeft - 8, yPos + 4);
         }
 
+        // Rótulos do Eixo X (Horários)
         const totalPontos = historico.length;
         const stepX = totalPontos > 1 ? w / (totalPontos - 1) : w / 2;
+        ctx.textAlign = 'center';
+        historico.forEach((hItem, i) => {
+            const x = totalPontos > 1 ? paddingLeft + (i * stepX) : paddingLeft + w / 2;
+            if (i === 0 || i === totalPontos - 1 || totalPontos <= 6 || i % Math.ceil(totalPontos / 5) === 0) {
+                ctx.fillText(hItem.hora || '', x, paddingTop + h + 20);
+            }
+        });
 
+        // Desenhar Linhas dos Candidatos
         nomesCandidatos.forEach((nome, idx) => {
             const cor = cores[idx % cores.length];
             ctx.strokeStyle = cor; ctx.lineWidth = 3; ctx.beginPath();
+            
+            const pontos = [];
             historico.forEach((hItem, i) => {
                 const votos = (hItem.votosPorCand && hItem.votosPorCand[nome] !== undefined) ? hItem.votosPorCand[nome] : 0;
                 const x = totalPontos > 1 ? paddingLeft + (i * stepX) : paddingLeft + w / 2;
                 const y = paddingTop + h - ((votos / maxVotos) * h);
+                pontos.push({ x, y, votos });
                 if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             });
             ctx.stroke();
+
+            // Desenhar Pontos e Rótulos nos Pontos
+            pontos.forEach(p => {
+                ctx.fillStyle = '#ffffff'; ctx.strokeStyle = cor; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                
+                ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(p.votos, p.x, p.y - 8);
+            });
         });
     }
 
@@ -817,7 +930,7 @@ input:focus, select:focus { border-color: #2563eb; }
                         <tbody>
             `;
             candidatos.forEach(c => {
-                html += `<tr><td style="border:1px solid #000; padding:6px;">${c.nome}</td><td style="border:1px solid #000; padding:6px;">${c.votos || 0}</td><td style="border:1px solid #000; padding:6px;">${c.eleito ? 'ELEITO' : 'Em Disputa'}</td></tr>`;
+                html += `<tr><td style="border:1px solid #000; padding:6px;">${c.nome}</td><td style="border:1px solid #000; padding:6px;">${c.votos || 0}</td><td style="border:1px solid #000; padding:6px;">${c.eleito ? 'MATEMATICAMENTE ELEITO' : 'Em Disputa'}</td></tr>`;
             });
             html += `</tbody></table></div>`;
         });
