@@ -108,7 +108,7 @@ input:focus, select:focus { border-color: #2563eb; }
             </div>
         </div>
 
-        <button type="button" id="btnAvancarTurno" class="btn-turno" onclick="alternarTurnoCargoAtual()">🔄 Avançar para 2º Turno (Deste Cargo)</button>
+        <button type="button" id="btnAvancarTurno" class="btn-turno" onclick="alternarTurnoCargoAtual()">🔄 Iniciar / Gerenciar 2º Turno (Deste Cargo)</button>
         <button type="button" class="btn-add-cand" onclick="adicionarCandidatoCargoAtual()">+ Adicionar Candidato para este Cargo</button>
 
         <form id="adminForm" onsubmit="event.preventDefault();">
@@ -201,8 +201,13 @@ input:focus, select:focus { border-color: #2563eb; }
                 const val = snapshot.val();
                 if (val && Array.isArray(val) && val.length > 0) {
                     eleicoes = val;
-                    renderizarListaEleicoes();
-                    if (eleicaoEditandoId) carregarDadosCargoForm();
+                    // MANTÉM NA TELA DE EDIÇÃO SEM PULAR DE VOLTA PARA A LISTA
+                    const isEditando = document.getElementById('viewDetalhes').style.display === 'block';
+                    if (eleicaoEditandoId && isEditando) {
+                        carregarDadosCargoForm();
+                    } else {
+                        renderizarListaEleicoes();
+                    }
                 }
             });
 
@@ -396,6 +401,7 @@ input:focus, select:focus { border-color: #2563eb; }
 
     function voltarParaLista() {
         salvarEMultipulicarVotos(false);
+        eleicaoEditandoId = null;
         renderizarListaEleicoes();
     }
 
@@ -473,8 +479,11 @@ input:focus, select:focus { border-color: #2563eb; }
         carregarDadosCargoForm();
     }
 
-    function calcularEleitosAutomatico(cargo) {
-        if (!cargo || !cargo.candidatos || cargo.candidatos.length === 0) return [];
+    // REGRA MATEMÁTICA E REGRAS DE ENCERRAMENTO (TSE)
+    function calcularStatusCargo(cargo, statusEleicao) {
+        if (!cargo || !cargo.candidatos || cargo.candidatos.length === 0) {
+            return { textoBadge: '', eleitos: [] };
+        }
         
         const totalEleitores = parseInt(cargo.totalEleitores) || 0;
         const brancos = parseInt(cargo.brancos) || 0;
@@ -485,38 +494,72 @@ input:focus, select:focus { border-color: #2563eb; }
         candidatos.forEach(c => c.eleito = false);
 
         const ordenados = [...candidatos].sort((a, b) => (b.votos || 0) - (a.votos || 0));
-        const totalVotosComputados = ordenados.reduce((acc, c) => acc + (c.votos || 0), 0) + brancos + nulos;
-        const votosRestantes = Math.max(0, totalEleitores - totalVotosComputados);
+        const totalValidos = ordenados.reduce((acc, c) => acc + (c.votos || 0), 0);
+        const totalComputados = totalValidos + brancos + nulos;
+        const votosRestantes = Math.max(0, totalEleitores - totalComputados);
         const maxValidosPossiveis = totalEleitores - brancos - nulos;
 
-        if (ordenados[0].votos === 0) return [];
-
-        if (numVagas === 1) {
-            const primeiro = ordenados[0];
-            const segundo = ordenados[1] || { votos: 0 };
+        if (statusEleicao === 'ABERTA') {
+            if (totalValidos === 0) return { textoBadge: '', eleitos: [] };
             
-            const temMaioriaAbsoluta = maxValidosPossiveis > 0 && primeiro.votos > (maxValidosPossiveis / 2);
-            const inalcansavel = primeiro.votos > (segundo.votos + votosRestantes);
+            // EM APURAÇÃO: Matematicamente Eleito se não der mais para virar
+            if (numVagas === 1) {
+                const primeiro = ordenados[0];
+                const segundo = ordenados[1] || { votos: 0 };
+                const temMaioriaAbsoluta = maxValidosPossiveis > 0 && primeiro.votos > (maxValidosPossiveis / 2);
+                const inalcansavel = primeiro.votos > (segundo.votos + votosRestantes);
 
-            if (primeiro.votos > 0 && (temMaioriaAbsoluta || inalcansavel)) {
-                primeiro.eleito = true;
-                return [primeiro];
+                if (primeiro.votos > 0 && (temMaioriaAbsoluta || inalcansavel)) {
+                    primeiro.eleito = true;
+                    return { textoBadge: `🏆 MATEMATICAMENTE ELEITO: ${primeiro.nome}`, eleitos: [primeiro] };
+                }
+            } else {
+                const eleitos = [];
+                const concorrenteForaVaga = ordenados[numVagas] || { votos: 0 };
+                for (let i = 0; i < numVagas && i < ordenados.length; i++) {
+                    const cand = ordenados[i];
+                    if (cand.votos > 0 && cand.votos > (concorrenteForaVaga.votos + votosRestantes)) {
+                        cand.eleito = true;
+                        eleitos.push(cand);
+                    }
+                }
+                if (eleitos.length > 0) return { textoBadge: `🏆 MATEMATICAMENTE ELEITOS: ${eleitos.length} vaga(s) definida(s)`, eleitos };
             }
         } else {
-            const eleitos = [];
-            const concorrenteForaVaga = ordenados[numVagas] || { votos: 0 };
-            
-            for (let i = 0; i < numVagas && i < ordenados.length; i++) {
-                const cand = ordenados[i];
-                if (cand.votos > 0 && cand.votos > (concorrenteForaVaga.votos + votosRestantes)) {
-                    cand.eleito = true;
-                    eleitos.push(cand);
+            // VOTAÇÃO ENCERRADA (FECHADA)
+            if (numVagas === 1) {
+                const primeiro = ordenados[0];
+                const segundo = ordenados[1] || { votos: 0 };
+
+                if (cargo.turno === '2') {
+                    if (primeiro && primeiro.votos > 0) {
+                        primeiro.eleito = true;
+                        return { textoBadge: `🏆 ELEITO NO 2º TURNO: ${primeiro.nome}`, eleitos: [primeiro] };
+                    }
+                } else {
+                    // No 1º turno, precisa de 50% + 1 voto dos válidos para vencer direto
+                    const tem50MaisUm = totalValidos > 0 && primeiro.votos > (totalValidos / 2);
+                    if (tem50MaisUm) {
+                        primeiro.eleito = true;
+                        return { textoBadge: `🏆 ELEITO EM 1º TURNO: ${primeiro.nome}`, eleitos: [primeiro] };
+                    } else {
+                        // Sem 50%+1: 2º Turno definido entre os 2 mais votados!
+                        return { textoBadge: `🔄 VOTAÇÃO ENCERRADA - DEFINIDO 2º TURNO ENTRE ${primeiro.nome} E ${segundo.nome}`, eleitos: [] };
+                    }
                 }
+            } else {
+                const eleitos = [];
+                for (let i = 0; i < numVagas && i < ordenados.length; i++) {
+                    if (ordenados[i].votos > 0) {
+                        ordenados[i].eleito = true;
+                        eleitos.push(ordenados[i]);
+                    }
+                }
+                return { textoBadge: `🏆 VOTAÇÃO ENCERRADA - ${eleitos.length} CANDIDATO(S) ELEITO(S)`, eleitos };
             }
-            return eleitos;
         }
 
-        return [];
+        return { textoBadge: '', eleitos: [] };
     }
 
     function carregarDadosCargoForm() {
@@ -524,13 +567,12 @@ input:focus, select:focus { border-color: #2563eb; }
         const cargo = getCargoAtual();
         if (!cargo || !eleicao) return;
 
-        const eleitos = calcularEleitosAutomatico(cargo);
+        const resultadoStatus = calcularStatusCargo(cargo, eleicao.status);
 
         const smallBadge = document.getElementById('smallWinnerBadge');
         if (smallBadge) {
-            if (eleitos.length > 0) {
-                const nomes = eleitos.map(e => e.nome).join(', ');
-                smallBadge.innerHTML = `🏆 Vencedor(a) definido(a): <strong>${nomes}</strong>`;
+            if (resultadoStatus.textoBadge && resultadoStatus.textoBadge.length > 0) {
+                smallBadge.innerHTML = resultadoStatus.textoBadge;
                 smallBadge.style.display = 'block';
             } else {
                 smallBadge.style.display = 'none';
@@ -645,7 +687,8 @@ input:focus, select:focus { border-color: #2563eb; }
                 if (elAdd) elAdd.value = '';
             });
         }
-        calcularEleitosAutomatico(cargo);
+        const eleicao = getEleicaoAtual();
+        calcularStatusCargo(cargo, eleicao ? eleicao.status : 'ABERTA');
     }
 
     function sincronizarCamposEEnviar() {
@@ -655,6 +698,7 @@ input:focus, select:focus { border-color: #2563eb; }
         if (eleicao && eleicao.id === eleicaoAtivaId) transmitirParaPublico(eleicao);
     }
 
+    // COMPRESSÃO AUTOMÁTICA DA FOTO DO CELULAR/PC PARA NÃO ESTOURAR O FIREBASE
     function carregarFotoFile(event, index) {
         const files = event.target.files;
         if (!files || files.length === 0) return;
@@ -664,11 +708,14 @@ input:focus, select:focus { border-color: #2563eb; }
             img.onload = function() {
                 const canvas = document.createElement('canvas');
                 const ctx = canvas.getContext('2d');
-                canvas.width = 120; canvas.height = 120;
-                ctx.drawImage(img, 0, 0, 120, 120);
-                const base64 = canvas.toDataURL('image/jpeg', 0.6);
+                canvas.width = 150; 
+                canvas.height = 150;
+                ctx.drawImage(img, 0, 0, 150, 150);
+                const base64 = canvas.toDataURL('image/jpeg', 0.65);
                 const cargo = getCargoAtual();
-                if (cargo && cargo.candidatos[index]) cargo.candidatos[index].foto = base64;
+                if (cargo && cargo.candidatos && cargo.candidatos[index]) {
+                    cargo.candidatos[index].foto = base64;
+                }
                 sincronizarCamposEEnviar();
                 renderizarFormularioCandidatos();
             };
@@ -715,29 +762,54 @@ input:focus, select:focus { border-color: #2563eb; }
         }
     }
 
+    // GERAÇÃO DO 2º TURNO MANTENDO O 1º TURNO SALVO E GRAVADO
     function alternarTurnoCargoAtual() {
         sincronizarCampos();
         const cargo = getCargoAtual();
         const eleicao = getEleicaoAtual();
         if (!cargo || !eleicao) return;
+
         if (cargo.vagas > 1) {
             alert('Cargos com múltiplas vagas não possuem 2º Turno.');
             return;
         }
+
         if (cargo.turno === '1') {
-            if (confirm(`Deseja avançar para o 2º Turno no cargo "${cargo.nome}"?\n\nOs dados do 1º Turno ficarão arquivados.`)) {
+            if (confirm(`Deseja iniciar o 2º Turno para o cargo "${cargo.nome}"?\n\nOs resultados do 1º Turno ficarão arquivados para consulta dos eleitores.`)) {
                 cargo.dados1Turno = {
                     candidatos: JSON.parse(JSON.stringify(cargo.candidatos)),
-                    brancos: cargo.brancos,
-                    nulos: cargo.nulos
+                    brancos: cargo.brancos || 0,
+                    nulos: cargo.nulos || 0,
+                    totalEleitores: cargo.totalEleitores || 0,
+                    historico: JSON.parse(JSON.stringify(cargo.historico || []))
                 };
+                
+                const ordenados = [...cargo.candidatos].sort((a,b) => (b.votos||0) - (a.votos||0));
+                const top2 = ordenados.slice(0, 2).map(c => ({
+                    id: c.id,
+                    nome: c.nome,
+                    foto: c.foto,
+                    votos: 0,
+                    eleito: false
+                }));
+
                 cargo.turno = '2';
+                cargo.candidatos = top2;
+                cargo.brancos = 0;
+                cargo.nulos = 0;
+                cargo.historico = [];
+
                 carregarDadosCargoForm();
                 salvarEMultipulicarVotos(true);
             }
         } else {
-            if (confirm(`Voltar a visualizar/editar o 1º Turno do cargo "${cargo.nome}"?`)) {
+            if (confirm(`Deseja retornar o gerenciamento ao 1º Turno?`)) {
                 cargo.turno = '1';
+                if (cargo.dados1Turno) {
+                    cargo.candidatos = JSON.parse(JSON.stringify(cargo.dados1Turno.candidatos));
+                    cargo.brancos = cargo.dados1Turno.brancos;
+                    cargo.nulos = cargo.dados1Turno.nulos;
+                }
                 carregarDadosCargoForm();
                 salvarEMultipulicarVotos(true);
             }
@@ -790,7 +862,7 @@ input:focus, select:focus { border-color: #2563eb; }
 
         if (!historico || historico.length === 0) {
             ctx.fillStyle = '#64748b'; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('Nenhum histórico de votos registrado ainda. Clique em "Atualizar Apuração" para gerar o gráfico.', width / 2, height / 2);
+            ctx.fillText('Nenhum histórico registrado ainda. Clique em "Atualizar Apuração" para desenhar o gráfico.', width / 2, height / 2);
             return;
         }
 
@@ -906,7 +978,7 @@ input:focus, select:focus { border-color: #2563eb; }
                         <tbody>
             `;
             candidatos.forEach(c => {
-                html += `<tr><td style="border:1px solid #000; padding:6px;">${c.nome}</td><td style="border:1px solid #000; padding:6px;">${c.votos || 0}</td><td style="border:1px solid #000; padding:6px;">${c.eleito ? 'MATEMATICAMENTE ELEITO' : 'Em Disputa'}</td></tr>`;
+                html += `<tr><td style="border:1px solid #000; padding:6px;">${c.nome}</td><td style="border:1px solid #000; padding:6px;">${c.votos || 0}</td><td style="border:1px solid #000; padding:6px;">${c.eleito ? 'ELEITO / DEFINIDO' : 'Em Disputa'}</td></tr>`;
             });
             html += `</tbody></table></div>`;
         });
