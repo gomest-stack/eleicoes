@@ -160,16 +160,23 @@ input:focus, select:focus { border-color: #2563eb; }
     // Configuração do Firebase
     const firebaseConfig = {
         apiKey: "AIzaSyCPLC6xUYNAVm4bDGQQvHuT0dY99h45Wbc",
-        authDomain: "eleicoes-dc625.firebaseapp.com",
-        databaseURL: "https://eleicoes-dc625-default-rtdb.firebaseio.com",
+        authDomain: "[suspicious link removed]",
+        databaseURL: "[suspicious link removed]",
         projectId: "eleicoes-dc625",
         storageBucket: "eleicoes-dc625.firebasestorage.app",
         messagingSenderId: "1053082482795",
         appId: "1:1053082482795:web:8467540bee6a2fca8ad92e"
     };
 
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+    let db = null;
+    try {
+        if (typeof firebase !== 'undefined') {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.database();
+        }
+    } catch(e) {
+        console.warn("Firebase warning:", e);
+    }
 
     let eleicoes = [];
     let eleicaoAtivaId = null;
@@ -185,20 +192,21 @@ input:focus, select:focus { border-color: #2563eb; }
                 if (!Array.isArray(eleicoes)) eleicoes = [];
             } catch(e) { eleicoes = []; }
         }
-        
-        // Ouvir atualizações do Firebase em tempo real
-        db.ref('listaEleicoes').on('value', (snapshot) => {
-            const val = snapshot.val();
-            if (val && Array.isArray(val) && val.length > 0) {
-                eleicoes = val;
-                renderizarListaEleicoes();
-            }
-        });
 
-        db.ref('eleicaoAtivaId').on('value', (snapshot) => {
-            const val = snapshot.val();
-            if (val) eleicaoAtivaId = val;
-        });
+        if (db) {
+            db.ref('listaEleicoes').on('value', (snapshot) => {
+                const val = snapshot.val();
+                if (val && Array.isArray(val) && val.length > 0) {
+                    eleicoes = val;
+                    renderizarListaEleicoes();
+                }
+            });
+
+            db.ref('eleicaoAtivaId').on('value', (snapshot) => {
+                const val = snapshot.val();
+                if (val) eleicaoAtivaId = val;
+            });
+        }
 
         if (!eleicoes || eleicoes.length === 0) {
             criarEleicaoPadrao();
@@ -216,8 +224,8 @@ input:focus, select:focus { border-color: #2563eb; }
             ultimaAtualizacao: 'Criada recentemente',
             cargos: [
                 {
-                    id: 'cargo_' + Date.now(),
-                    nome: 'Cargo Principal',
+                    id: 'cargo_1',
+                    nome: 'Diretor',
                     vagas: 1,
                     turno: '1',
                     totalEleitores: 100,
@@ -242,8 +250,11 @@ input:focus, select:focus { border-color: #2563eb; }
             localStorage.removeItem('listaEleicoes');
             localStorage.removeItem('eleicaoAtivaId');
             localStorage.removeItem('dadosApuracao');
-            db.ref('listaEleicoes').remove();
-            db.ref('dadosApuracao').remove();
+            if (db) {
+                db.ref('listaEleicoes').remove();
+                db.ref('dadosApuracao').remove();
+                db.ref('eleicaoAtivaId').remove();
+            }
             criarEleicaoPadrao();
             renderizarListaEleicoes();
             alert('Dados limpos com sucesso!');
@@ -254,31 +265,35 @@ input:focus, select:focus { border-color: #2563eb; }
         try {
             localStorage.setItem('listaEleicoes', JSON.stringify(eleicoes));
             localStorage.setItem('eleicaoAtivaId', eleicaoAtivaId);
-            if (typeof db !== 'undefined') {
+            if (db) {
                 db.ref('listaEleicoes').set(eleicoes);
                 db.ref('eleicaoAtivaId').set(eleicaoAtivaId);
             }
-        } catch(e) { console.error(e); }
+        } catch(e) { console.error("Erro ao salvar:", e); }
     }
 
     function transmitirParaPublico(eleicao) {
         try {
             localStorage.setItem('dadosApuracao', JSON.stringify(eleicao));
-            if (typeof db !== 'undefined') {
+            if (db) {
                 db.ref('dadosApuracao').set(eleicao);
             }
-        } catch(e) { console.error(e); }
+        } catch(e) { console.error("Erro ao transmitir:", e); }
     }
 
     function renderizarListaEleicoes() {
-        document.getElementById('viewLista').style.display = 'block';
-        document.getElementById('viewDetalhes').style.display = 'none';
+        const viewLista = document.getElementById('viewLista');
+        const viewDetalhes = document.getElementById('viewDetalhes');
+        if (viewLista) viewLista.style.display = 'block';
+        if (viewDetalhes) viewDetalhes.style.display = 'none';
+
         const container = document.getElementById('listaEleicoesContainer');
+        if (!container) return;
         container.innerHTML = '';
         
         eleicoes.forEach(e => {
             const isTransmitindo = (e.id === eleicaoAtivaId);
-            const totalCargos = e.cargos ? e.cargos.length : 1;
+            const totalCargos = (e.cargos && Array.isArray(e.cargos)) ? e.cargos.length : 1;
             const item = document.createElement('div');
             item.className = 'eleicao-list-item';
             item.innerHTML = `
@@ -332,7 +347,7 @@ input:focus, select:focus { border-color: #2563eb; }
         const eleicao = eleicoes.find(e => e.id === id);
         if (eleicao) transmitirParaPublico(eleicao);
         renderizarListaEleicoes();
-        alert(`A eleição "${eleicao.tituloEleicao}" agora está TRANSMITINDO AO VIVO!`);
+        alert(`A eleição "${eleicao ? eleicao.tituloEleicao : ''}" agora está TRANSMITINDO AO VIVO na tela pública!`);
     }
 
     function excluirEleicao(id) {
@@ -348,21 +363,26 @@ input:focus, select:focus { border-color: #2563eb; }
     }
 
     function getEleicaoAtual() {
+        if (!eleicoes || eleicoes.length === 0) return null;
         return eleicoes.find(e => e.id === eleicaoEditandoId) || eleicoes;
     }
 
     function getCargoAtual() {
         const eleicao = getEleicaoAtual();
-        if (!eleicao || !eleicao.cargos || eleicao.cargos.length === 0) return null;
+        if (!eleicao || !eleicao.cargos || !Array.isArray(eleicao.cargos) || eleicao.cargos.length === 0) return null;
         return eleicao.cargos.find(c => c.id === cargoAtivoId) || eleicao.cargos;
     }
 
     function abrirEdicao(id) {
         eleicaoEditandoId = id;
         const eleicao = getEleicaoAtual();
-        if (eleicao && eleicao.cargos && eleicao.cargos.length > 0) {
-            cargoAtivoId = eleicao.cargos.id;
+        if (!eleicao) return;
+        if (!eleicao.cargos || !Array.isArray(eleicao.cargos) || eleicao.cargos.length === 0) {
+            eleicao.cargos = [{
+                id: 'cargo_1', nome: 'Cargo Principal', vagas: 1, turno: '1', totalEleitores: 100, brancos: 0, nulos: 0, candidatos: [], historico: []
+            }];
         }
+        cargoAtivoId = eleicao.cargos.id;
         document.getElementById('viewLista').style.display = 'none';
         document.getElementById('viewDetalhes').style.display = 'block';
         document.getElementById('detalhesTitulo').innerText = eleicao.tituloEleicao;
@@ -378,6 +398,7 @@ input:focus, select:focus { border-color: #2563eb; }
     function renderizarAbasCargos() {
         const eleicao = getEleicaoAtual();
         const container = document.getElementById('cargosTabsAdmin');
+        if (!container) return;
         container.innerHTML = '';
         if (!eleicao || !eleicao.cargos) return;
         eleicao.cargos.forEach(c => {
@@ -399,6 +420,7 @@ input:focus, select:focus { border-color: #2563eb; }
         if (!nome) return;
         sincronizarCampos();
         const eleicao = getEleicaoAtual();
+        if (!eleicao) return;
         const novoCargo = {
             id: 'cargo_' + Date.now(),
             nome: nome,
@@ -408,10 +430,12 @@ input:focus, select:focus { border-color: #2563eb; }
             brancos: 0,
             nulos: 0,
             candidatos: [
-                { id: Date.now() + 1, nome: 'Candidato 1', foto: '', votos: 0, eleito: false }
+                { id: Date.now() + 1, nome: 'Candidato 1', foto: '', votos: 0, eleito: false },
+                { id: Date.now() + 2, nome: 'Candidato 2', foto: '', votos: 0, eleito: false }
             ],
             historico: []
         };
+        if (!eleicao.cargos) eleicao.cargos = [];
         eleicao.cargos.push(novoCargo);
         cargoAtivoId = novoCargo.id;
         renderizarAbasCargos();
@@ -421,6 +445,7 @@ input:focus, select:focus { border-color: #2563eb; }
 
     function excluirCargoAtual() {
         const eleicao = getEleicaoAtual();
+        if (!eleicao || !eleicao.cargos) return;
         if (eleicao.cargos.length <= 1) { alert('A eleição deve ter ao menos um cargo!'); return; }
         if (confirm('Excluir este cargo?')) {
             eleicao.cargos = eleicao.cargos.filter(c => c.id !== cargoAtivoId);
@@ -434,30 +459,50 @@ input:focus, select:focus { border-color: #2563eb; }
     function alterarTipoVagaCargo() {
         const select = document.getElementById('tipoVagaCargo');
         const inputQtd = document.getElementById('qtdVagasCargo');
+        if (!select || !inputQtd) return;
         if (select.value === '1') {
             inputQtd.value = 1;
+        } else if (parseInt(inputQtd.value) <= 1) {
+            inputQtd.value = 5;
         }
         sincronizarCampos();
+        carregarDadosCargoForm();
     }
 
     function carregarDadosCargoForm() {
+        const eleicao = getEleicaoAtual();
         const cargo = getCargoAtual();
-        if (!cargo) return;
-        document.getElementById('nomeCargoDisplay').innerText = cargo.nome;
+        if (!cargo || !eleicao) return;
         const numVagas = cargo.vagas || 1;
-        document.getElementById('qtdVagasCargo').value = numVagas;
-        document.getElementById('tipoVagaCargo').value = numVagas > 1 ? 'N' : '1';
-        document.getElementById('totalEleitoresCargo').value = cargo.totalEleitores || 0;
-        document.getElementById('brancosCargo').value = cargo.brancos || 0;
-        document.getElementById('nulosCargo').value = cargo.nulos || 0;
+        
+        const elNome = document.getElementById('nomeCargoDisplay');
+        if (elNome) elNome.innerText = cargo.nome;
 
-        document.getElementById('turnoInfo').innerText = `Fase Atual: ${cargo.turno || '1'}º TURNO (${cargo.nome})`;
+        const elTurnoInfo = document.getElementById('turnoInfo');
+        if (elTurnoInfo) elTurnoInfo.innerText = `Fase Atual: ${cargo.nome} - ${numVagas > 1 ? `${numVagas} Vagas` : `${cargo.turno}º TURNO`} (${eleicao.status})`;
+
+        const elTipo = document.getElementById('tipoVagaCargo');
+        if (elTipo) elTipo.value = numVagas > 1 ? 'N' : '1';
+
+        const elQtd = document.getElementById('qtdVagasCargo');
+        if (elQtd) elQtd.value = numVagas;
+
+        const elEleitores = document.getElementById('totalEleitoresCargo');
+        if (elEleitores) elEleitores.value = cargo.totalEleitores || 0;
+
+        const elBrancos = document.getElementById('brancosCargo');
+        if (elBrancos) elBrancos.value = cargo.brancos || 0;
+
+        const elNulos = document.getElementById('nulosCargo');
+        if (elNulos) elNulos.value = cargo.nulos || 0;
 
         const btnTurno = document.getElementById('btnAvancarTurno');
-        if (numVagas > 1) {
-            btnTurno.style.display = 'none';
-        } else {
-            btnTurno.style.display = 'block';
+        if (btnTurno) {
+            if (numVagas > 1) {
+                btnTurno.style.display = 'none';
+            } else {
+                btnTurno.style.display = 'block';
+            }
         }
         renderizarFormularioCandidatos();
     }
@@ -466,6 +511,7 @@ input:focus, select:focus { border-color: #2563eb; }
         const cargo = getCargoAtual();
         if (!cargo) return;
         const container = document.getElementById('listaCandidatos');
+        if (!container) return;
         container.innerHTML = '';
         
         cargo.candidatos.forEach((cand, index) => {
@@ -494,6 +540,10 @@ input:focus, select:focus { border-color: #2563eb; }
                 <div>
                     <label>Foto (URL da Imagem):</label>
                     <input type="text" placeholder="Cole o link da imagem" value="${cand.foto || ''}" onchange="atualizarFotoUrl(event, ${index})">
+                </div>
+                <div>
+                    <label>Foto (Arquivo do Celular/PC):</label>
+                    <input type="file" accept="image/*" onchange="carregarFotoFile(event, ${index})">
                 </div>
                 <div>
                     <label>Total de Votos Acumulados:</label>
@@ -525,22 +575,31 @@ input:focus, select:focus { border-color: #2563eb; }
     function sincronizarCampos() {
         const cargo = getCargoAtual();
         if (!cargo) return;
-        const numVagas = parseInt(document.getElementById('qtdVagasCargo').value) || 1;
+        const inputQtd = document.getElementById('qtdVagasCargo');
+        const numVagas = inputQtd ? (parseInt(inputQtd.value) || 1) : (cargo.vagas || 1);
         cargo.vagas = Math.max(1, numVagas);
-        cargo.totalEleitores = parseInt(document.getElementById('totalEleitoresCargo').value) || 0;
-        cargo.brancos = parseInt(document.getElementById('brancosCargo').value) || 0;
-        cargo.nulos = parseInt(document.getElementById('nulosCargo').value) || 0;
 
-        cargo.candidatos.forEach((cand, index) => {
-            const elNome = document.getElementById(`nome-cand-${index}`);
-            const elVotos = document.getElementById(`votos-cand-${index}`);
-            const elAdd = document.getElementById(`add-votos-${index}`);
-            if (elNome) cand.nome = elNome.value;
-            let baseVotos = elVotos ? (parseInt(elVotos.value) || 0) : (cand.votos || 0);
-            let addVotos = elAdd ? (parseInt(elAdd.value) || 0) : 0;
-            cand.votos = Math.max(0, baseVotos + addVotos);
-            if (elAdd) elAdd.value = '';
-        });
+        const inputEleitores = document.getElementById('totalEleitoresCargo');
+        if (inputEleitores) cargo.totalEleitores = parseInt(inputEleitores.value) || 0;
+
+        const inputBrancos = document.getElementById('brancosCargo');
+        if (inputBrancos) cargo.brancos = parseInt(inputBrancos.value) || 0;
+
+        const inputNulos = document.getElementById('nulosCargo');
+        if (inputNulos) cargo.nulos = parseInt(inputNulos.value) || 0;
+
+        if (cargo.candidatos && Array.isArray(cargo.candidatos)) {
+            cargo.candidatos.forEach((cand, index) => {
+                const elNome = document.getElementById(`nome-cand-${index}`);
+                const elVotos = document.getElementById(`votos-cand-${index}`);
+                const elAdd = document.getElementById(`add-votos-${index}`);
+                if (elNome) cand.nome = elNome.value;
+                let baseVotos = elVotos ? (parseInt(elVotos.value) || 0) : (cand.votos || 0);
+                let addVotos = elAdd ? (parseInt(elAdd.value) || 0) : 0;
+                cand.votos = Math.max(0, baseVotos + addVotos);
+                if (elAdd) elAdd.value = '';
+            });
+        }
     }
 
     function sincronizarCamposEEnviar() {
@@ -548,6 +607,28 @@ input:focus, select:focus { border-color: #2563eb; }
         salvarListaNoStorage();
         const eleicao = getEleicaoAtual();
         if (eleicao && eleicao.id === eleicaoAtivaId) transmitirParaPublico(eleicao);
+    }
+
+    function carregarFotoFile(event, index) {
+        const files = event.target.files;
+        if (!files || files.length === 0) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = 120; canvas.height = 120;
+                ctx.drawImage(img, 0, 0, 120, 120);
+                const base64 = canvas.toDataURL('image/jpeg', 0.6);
+                const cargo = getCargoAtual();
+                if (cargo && cargo.candidatos[index]) cargo.candidatos[index].foto = base64;
+                sincronizarCamposEEnviar();
+                renderizarFormularioCandidatos();
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(files);
     }
 
     function atualizarFotoUrl(event, index) {
@@ -565,38 +646,56 @@ input:focus, select:focus { border-color: #2563eb; }
         const cargo = getCargoAtual();
         if (cargo) {
             cargo.candidatos.push({ id: Date.now(), nome: `Candidato ${cargo.candidatos.length + 1}`, foto: '', votos: 0, eleito: false });
+            sincronizarCamposEEnviar();
             renderizarFormularioCandidatos();
-            salvarListaNoStorage();
         }
     }
 
     function removerCandidato(index) {
+        sincronizarCampos();
         const cargo = getCargoAtual();
         if (cargo && cargo.candidatos.length > 2) {
             cargo.candidatos.splice(index, 1);
+            sincronizarCamposEEnviar();
             renderizarFormularioCandidatos();
-            salvarListaNoStorage();
         }
     }
 
-    function setStatus(status) {
+    function setStatus(novoStatus) {
         const eleicao = getEleicaoAtual();
         if (eleicao) {
-            eleicao.status = status;
-            salvarListaNoStorage();
-            if (eleicao.id === eleicaoAtivaId) transmitirParaPublico(eleicao);
-            alert(`Status alterado para: ${status}`);
+            eleicao.status = novoStatus;
+            salvarEMultipulicarVotos(true);
         }
     }
 
     function alternarTurnoCargoAtual() {
         sincronizarCampos();
         const cargo = getCargoAtual();
-        if (!cargo) return;
-        cargo.turno = cargo.turno === '1' ? '2' : '1';
-        salvarEMultipulicarVotos(false);
-        carregarDadosCargoForm();
-        alert(`Cargo alterado para o ${cargo.turno}º TURNO!`);
+        const eleicao = getEleicaoAtual();
+        if (!cargo || !eleicao) return;
+        if (cargo.vagas > 1) {
+            alert('Cargos com múltiplas vagas não possuem 2º Turno.');
+            return;
+        }
+        if (cargo.turno === '1') {
+            if (confirm(`Deseja avançar para o 2º Turno no cargo "${cargo.nome}"?\n\nOs dados do 1º Turno ficarão arquivados.`)) {
+                cargo.dados1Turno = {
+                    candidatos: JSON.parse(JSON.stringify(cargo.candidatos)),
+                    brancos: cargo.brancos,
+                    nulos: cargo.nulos
+                };
+                cargo.turno = '2';
+                carregarDadosCargoForm();
+                salvarEMultipulicarVotos(true);
+            }
+        } else {
+            if (confirm(`Voltar a visualizar/editar o 1º Turno do cargo "${cargo.nome}"?`)) {
+                cargo.turno = '1';
+                carregarDadosCargoForm();
+                salvarEMultipulicarVotos(true);
+            }
+        }
     }
 
     function salvarEMultipulicarVotos(alertar) {
@@ -610,7 +709,9 @@ input:focus, select:focus { border-color: #2563eb; }
         eleicao.ultimaAtualizacao = `Atualizado às ${horaStr}`;
 
         const votosMap = {};
-        cargo.candidatos.forEach(c => { votosMap[c.nome] = c.votos; });
+        if (cargo.candidatos) {
+            cargo.candidatos.forEach(c => { votosMap[c.nome] = c.votos; });
+        }
         if (!cargo.historico) cargo.historico = [];
         cargo.historico.push({ hora: horaStr, votosPorCand: votosMap });
 
@@ -625,7 +726,7 @@ input:focus, select:focus { border-color: #2563eb; }
         const canvas = document.getElementById('graficoAdmin');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
-        const width = canvas.parentElement.clientWidth - 44 || 600;
+        const width = canvas.parentElement ? (canvas.parentElement.clientWidth - 44 || 600) : 600;
         const height = 230;
         canvas.width = width; canvas.height = height;
         ctx.clearRect(0, 0, width, height);
@@ -681,31 +782,41 @@ input:focus, select:focus { border-color: #2563eb; }
         const eleicao = getEleicaoAtual();
         if (!eleicao) return;
         const ataContainer = document.getElementById('ataImpressaoContainer');
+        if (!ataContainer) return;
         const agora = new Date();
         const dataHoraStr = agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR');
 
         let html = `
-            <div class="ata-documento">
-                <div class="ata-header">
+            <div class="ata-documento" style="padding: 24px; font-family: sans-serif; color: #000;">
+                <div class="ata-header" style="text-align: center; margin-bottom: 20px;">
                     <h2>🗳️ ATA OFICIAL DE APURAÇÃO E BOLETIM DE URNA DETALHADO</h2>
                     <p><strong>Eleição:</strong> ${eleicao.tituloEleicao}</p>
                     <p><strong>Data e Horário da Emissão:</strong> ${dataHoraStr}</p>
-                    <p><strong>Status Geral da Votação:</strong> ${eleicao.status === 'ABERTA' ? 'EM APURAÇÃO (Votação Aberta)' : 'VOTAÇÃO ENCERRADA (Resultado Final)'}</p>
+                    <p><strong>Status Geral:</strong> ${eleicao.status === 'ABERTA' ? 'EM APURAÇÃO' : 'ENCERRADA'}</p>
                 </div>
                 <hr class="ata-divider">
         `;
 
-        (eleicao.cargos || []).forEach(cargo => {
-            const cands = (cargo.candidatos || []).slice().sort((a,b) => (b.votos||0) - (a.votos||0));
+        (eleicao.cargos || []).forEach((cargo, idxCargo) => {
+            const numVagas = cargo.vagas || 1;
+            const totalEleitores = cargo.totalEleitores || 0;
+            const brancos = cargo.brancos || 0;
+            const nulos = cargo.nulos || 0;
+            const candidatos = (cargo.candidatos || []).slice().sort((a, b) => (b.votos || 0) - (a.votos || 0));
+            const totalValidos = candidatos.reduce((s, c) => s + (c.votos || 0), 0);
+            const totalGeral = totalValidos + brancos + nulos;
+            const abstencao = Math.max(0, totalEleitores - totalGeral);
+
             html += `
-                <div class="ata-secao-cargo">
-                    <h3>Cargo: ${cargo.nome} (${cargo.turno || '1'}º Turno)</h3>
-                    <p>Votos Brancos: ${cargo.brancos || 0} | Votos Nulos: ${cargo.nulos || 0} | Aptos: ${cargo.totalEleitores || 0}</p>
+                <div class="ata-secao-cargo" style="margin-top: 20px;">
+                    <h3>📌 Cargo #${idxCargo + 1}: ${cargo.nome}</h3>
+                    <p><strong>Modalidade:</strong> ${numVagas > 1 ? `Múltiplas Vagas (${numVagas} Eleitos)` : `Vaga Única (${cargo.turno}º Turno)`}</p>
+                    <p>Eleitores Aptos: ${totalEleitores} | Válidos: ${totalValidos} | Brancos: ${brancos} | Nulos: ${nulos} | Abstenção: ${abstencao}</p>
                     <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
                         <thead><tr style="background: #f2f2f2;"><th style="border:1px solid #000; padding:6px;">Candidato</th><th style="border:1px solid #000; padding:6px;">Votos</th><th style="border:1px solid #000; padding:6px;">Status</th></tr></thead>
                         <tbody>
             `;
-            cands.forEach(c => {
+            candidatos.forEach(c => {
                 html += `<tr><td style="border:1px solid #000; padding:6px;">${c.nome}</td><td style="border:1px solid #000; padding:6px;">${c.votos || 0}</td><td style="border:1px solid #000; padding:6px;">${c.eleito ? 'ELEITO' : 'Em Disputa'}</td></tr>`;
             });
             html += `</tbody></table></div>`;
