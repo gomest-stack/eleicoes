@@ -55,7 +55,7 @@
         <header>
             <div class="header-brand">
                 <h1 id="eleicaoTituloDisplay">🗳️ Apuração Oficial das Eleições</h1>
-                <p id="ultimaAtualizacaoDisplay">Aguardando dados da apuração...</p>
+                <p id="ultimaAtualizacaoDisplay">Aguardando transmissão...</p>
             </div>
             <div class="sync-badge" id="statusConexao">⚡ Transmissão Ao Vivo</div>
         </header>
@@ -122,7 +122,6 @@
             document.getElementById('statusConexao').style.background = '#dc2626';
         });
 
-        // Backup via LocalStorage caso esteja no mesmo navegador
         window.addEventListener('storage', (e) => {
             if (e.key === 'dadosApuracao' && e.newValue) {
                 try {
@@ -150,7 +149,6 @@
 
             document.getElementById('faseTurnoDisplay').innerText = `${cargo.turno || '1'}º TURNO (${cargo.nome || 'Cargo Principal'})`;
 
-            // Abas de cargos se houver mais de 1
             const tabsContainer = document.getElementById('cargosTabsContainer');
             tabsContainer.innerHTML = '';
             if (cargos.length > 1) {
@@ -161,7 +159,6 @@
                 });
             }
 
-            // Candidatos
             const candidatos = (cargo.candidatos || []).slice().sort((a, b) => (b.votos || 0) - (a.votos || 0));
             const grid = document.getElementById('gridCandidatosPublico');
             grid.innerHTML = '';
