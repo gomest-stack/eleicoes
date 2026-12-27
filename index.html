@@ -97,30 +97,55 @@
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyCPLC6xUYNAVm4bDGQQvHuT0dY99h45Wbc",
-            authDomain: "eleicoes-dc625.firebaseapp.com",
-            databaseURL: "https://eleicoes-dc625-default-rtdb.firebaseio.com",
+            authDomain: "[suspicious link removed]",
+            databaseURL: "[suspicious link removed]",
             projectId: "eleicoes-dc625",
             storageBucket: "eleicoes-dc625.firebasestorage.app",
             messagingSenderId: "1053082482795",
             appId: "1:1053082482795:web:8467540bee6a2fca8ad92e"
         };
 
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
+        let db = null;
+        try {
+            if (typeof firebase !== 'undefined') {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.database();
+            }
+        } catch(e) { console.warn("Firebase Client Error:", e); }
 
         let eleicaoDados = null;
         let cargoIndexAtivo = 0;
 
-        db.ref('dadosApuracao').on('value', (snapshot) => {
-            const val = snapshot.val();
-            if (val) {
-                eleicaoDados = val;
-                renderizarTelaPublica();
+        function carregarDadosIniciais() {
+            const local = localStorage.getItem('dadosApuracao');
+            if (local) {
+                try {
+                    eleicaoDados = JSON.parse(local);
+                    renderizarTelaPublica();
+                } catch(e) {}
             }
-        }, (error) => {
-            document.getElementById('statusConexao').innerText = '❌ Offline';
-            document.getElementById('statusConexao').style.background = '#dc2626';
-        });
+        }
+
+        if (db) {
+            db.ref('dadosApuracao').on('value', (snapshot) => {
+                const val = snapshot.val();
+                if (val) {
+                    eleicaoDados = val;
+                    renderizarTelaPublica();
+                    const badge = document.getElementById('statusConexao');
+                    if (badge) {
+                        badge.innerText = '⚡ Transmissão Ao Vivo';
+                        badge.style.background = '#16a34a';
+                    }
+                }
+            }, (error) => {
+                const badge = document.getElementById('statusConexao');
+                if (badge) {
+                    badge.innerText = '⚠️ Modo Local';
+                    badge.style.background = '#d97706';
+                }
+            });
+        }
 
         window.addEventListener('storage', (e) => {
             if (e.key === 'dadosApuracao' && e.newValue) {
@@ -130,6 +155,47 @@
                 } catch(err) {}
             }
         });
+
+        function calcularEleitosAutomatico(cargo) {
+            if (!cargo || !cargo.candidatos || cargo.candidatos.length === 0) return new Set();
+            
+            const totalEleitores = parseInt(cargo.totalEleitores) || 0;
+            const brancos = parseInt(cargo.brancos) || 0;
+            const nulos = parseInt(cargo.nulos) || 0;
+            const numVagas = parseInt(cargo.vagas) || 1;
+
+            const candidatos = cargo.candidatos;
+            const ordenados = [...candidatos].sort((a, b) => (b.votos || 0) - (a.votos || 0));
+            const totalVotosComputados = ordenados.reduce((acc, c) => acc + (c.votos || 0), 0) + brancos + nulos;
+            const votosRestantes = Math.max(0, totalEleitores - totalVotosComputados);
+            const totalValidos = ordenados.reduce((acc, c) => acc + (c.votos || 0), 0);
+
+            if (totalValidos === 0) return new Set();
+
+            const eleitosIds = new Set();
+
+            if (numVagas === 1) {
+                const primeiro = ordenados;
+                const segundo = ordenados[1] || { votos: 0 };
+                
+                const temMaioriaAbsoluta = totalValidos > 0 && primeiro.votos > (totalValidos / 2);
+                const inalcansavel = primeiro.votos > (segundo.votos + votosRestantes);
+
+                if (primeiro.votos > 0 && (temMaioriaAbsoluta || inalcansavel)) {
+                    eleitosIds.add(primeiro.id);
+                }
+            } else {
+                const concorrenteForaVaga = ordenados[numVagas] || { votos: 0 };
+                for (let i = 0; i < numVagas && i < ordenados.length; i++) {
+                    const cand = ordenados[i];
+                    if (cand.votos > 0 && cand.votos > (concorrenteForaVaga.votos + votosRestantes)) {
+                        eleitosIds.add(cand.id);
+                    }
+                }
+            }
+
+            return eleitosIds;
+        }
 
         function renderizarTelaPublica() {
             if (!eleicaoDados) return;
@@ -147,7 +213,8 @@
             if (cargoIndexAtivo >= cargos.length) cargoIndexAtivo = 0;
             const cargo = cargos[cargoIndexAtivo];
 
-            document.getElementById('faseTurnoDisplay').innerText = `${cargo.turno || '1'}º TURNO (${cargo.nome || 'Cargo Principal'})`;
+            const numVagas = cargo.vagas || 1;
+            document.getElementById('faseTurnoDisplay').innerText = `${cargo.nome || 'Cargo Principal'} (${numVagas > 1 ? `${numVagas} Vagas` : `${cargo.turno || 1}º TURNO`})`;
 
             const tabsContainer = document.getElementById('cargosTabsContainer');
             tabsContainer.innerHTML = '';
@@ -159,6 +226,8 @@
                 });
             }
 
+            const eleitosSet = calcularEleitosAutomatico(cargo);
+
             const candidatos = (cargo.candidatos || []).slice().sort((a, b) => (b.votos || 0) - (a.votos || 0));
             const grid = document.getElementById('gridCandidatosPublico');
             grid.innerHTML = '';
@@ -169,7 +238,7 @@
             candidatos.forEach(c => {
                 const votos = c.votos || 0;
                 const pct = totalValidos > 0 ? ((votos / totalValidos) * 100).toFixed(1) : '0.0';
-                const isEleito = c.eleito;
+                const isEleito = eleitosSet.has(c.id) || c.eleito === true;
                 const badge = isEleito ? '<div class="badge-eleito">🏆 MATEMATICAMENTE ELEITO</div>' : '';
 
                 const fotoHtml = c.foto && c.foto.length > 0
@@ -199,6 +268,8 @@
             cargoIndexAtivo = idx;
             renderizarTelaPublica();
         }
+
+        carregarDadosIniciais();
     </script>
 </body>
 </html>
