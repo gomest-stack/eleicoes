@@ -233,8 +233,10 @@
             const totalComputados = totalValidos + brancos + nulos;
             const votosRestantes = Math.max(0, totalEleitores - totalComputados);
             
-            const maxValidosPossiveis = Math.max(totalValidos, totalEleitores - brancos - nulos);
-            const maioriaAbsolutaNecessaria = Math.floor(maxValidosPossiveis / 2) + 1;
+            // MAIORIA ABSOLUTA CORRIGIDA: Se fechada, é baseada nos votos válidos apurados!
+            const maioriaAbsolutaNecessaria = (statusEleicao === 'FECHADA')
+                ? Math.floor(totalValidos / 2) + 1
+                : Math.floor(Math.max(totalValidos, totalEleitores - brancos - nulos) / 2) + 1;
 
             if (totalValidos === 0) {
                 return "<strong>Aguardando Apuração:</strong> Nenhum voto computado até o momento.";
@@ -267,11 +269,12 @@
                         return `<strong>EM APURAÇÃO (1º TURNO):</strong> <strong>${primeiro.nome}</strong> lidera com <strong>${primeiro.votos.toLocaleString('pt-BR')} votos (${pct1} dos válidos apurados)</strong>. Vantagem de <strong>${difVotos.toLocaleString('pt-BR')} votos</strong> sobre <strong>${segundo.nome}</strong> (${segundo.votos.toLocaleString('pt-BR')} votos - ${pct2}). Faltam <strong>${faltaParaMaioria.toLocaleString('pt-BR')} votos</strong> para a maioria absoluta no 1º turno (Faltam apurar ${votosRestantes.toLocaleString('pt-BR')} votos no total).`;
                     }
                 } else {
+                    // FECHADA
                     if (cargo.turno === '2') {
                         return `<strong>VOTAÇÃO ENCERRADA (2º TURNO)!</strong> Eleito: <strong>${primeiro.nome}</strong> com <strong>${primeiro.votos.toLocaleString('pt-BR')} votos (${pct1})</strong> contra <strong>${segundo.votos.toLocaleString('pt-BR')} votos (${pct2})</strong> de <strong>${segundo.nome}</strong>. Diferença final: <strong>${difVotos.toLocaleString('pt-BR')} votos</strong>.`;
                     } else {
                         if (primeiro.votos >= maioriaAbsolutaNecessaria) {
-                            return `<strong>VOTAÇÃO ENCERRADA (1º TURNO)!</strong> Vencedor definido em 1º Turno: <strong>${primeiro.nome}</strong> com <strong>${primeiro.votos.toLocaleString('pt-BR')} votos (${pct1})</strong>, superando a maioria absoluta.`;
+                            return `<strong>VOTAÇÃO ENCERRADA (1º TURNO)!</strong> Vencedor definido em 1º Turno: <strong>${primeiro.nome}</strong> com <strong>${primeiro.votos.toLocaleString('pt-BR')} votos (${pct1})</strong>, superando a maioria absoluta dos votos válidos.`;
                         } else {
                             return `<strong>VOTAÇÃO ENCERRADA (1º TURNO)!</strong> Nenhum candidato atingiu a maioria absoluta (50%+1 dos votos válidos). <strong>2º Turno confirmado</strong> entre <strong>${primeiro.nome}</strong> (${primeiro.votos.toLocaleString('pt-BR')} votos - ${pct1}) e <strong>${segundo.nome}</strong> (${segundo.votos.toLocaleString('pt-BR')} votos - ${pct2}).`;
                         }
@@ -302,8 +305,10 @@
             const totalComputados = totalValidos + brancos + nulos;
             const votosRestantes = Math.max(0, totalEleitores - totalComputados);
             
-            const maxValidosPossiveis = Math.max(totalValidos, totalEleitores - brancos - nulos);
-            const maioriaAbsolutaNecessaria = Math.floor(maxValidosPossiveis / 2) + 1;
+            // MAIORIA ABSOLUTA CORRIGIDA: Se fechada, é baseada nos votos válidos apurados!
+            const maioriaAbsolutaNecessaria = (statusEleicao === 'FECHADA')
+                ? Math.floor(totalValidos / 2) + 1
+                : Math.floor(Math.max(totalValidos, totalEleitores - brancos - nulos) / 2) + 1;
 
             const eleitosIds = new Set();
             const classificadosIds = new Set();
@@ -346,6 +351,7 @@
                     }
                 }
             } else {
+                // FECHADA
                 if (numVagas === 1) {
                     const primeiro = ordenados[0];
                     const segundo = ordenados[1];
