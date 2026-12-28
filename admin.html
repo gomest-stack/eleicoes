@@ -49,12 +49,11 @@ input:focus, select:focus { border-color: #1e3a8a; }
 .cand-header-admin { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
 .cand-header-admin h3 { font-size: 18px; color: #0f172a; font-weight: 800; }
 .photo-center { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 6px 0; }
-.preview-img-admin { width: 86px; height: 86px; border-radius: 50%; object-fit: cover; border: 4px solid #1e3a8a; background-color: #e2e8f0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.preview-img-admin { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 4px solid #1e3a8a; background-color: #e2e8f0; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
 .photo-status-badge { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 12px; display: inline-block; }
 .photo-ok { color: #16a34a; background: #dcfce7; border: 1px solid #86efac; }
 .photo-empty { color: #64748b; background: #f1f5f9; border: 1px solid #cbd5e1; }
 
-/* D DEDICAÇÃO DE ESTILO AOS CAMPOS DE VOTOS (MAIORES E PRETO NEGRITO) */
 .increment-box-large { background-color: #fef3c7; padding: 16px; border-radius: 14px; border: 2px solid #fde68a; margin-top: 6px; }
 .increment-box-large label { color: #92400e; font-size: 14px; font-weight: 800; margin-bottom: 8px; }
 .input-add-votos { border: 3px solid #d97706 !important; text-align: center; color: #000000 !important; font-weight: 900 !important; font-size: 22px !important; background: #ffffff !important; border-radius: 12px !important; padding: 12px !important; height: 56px; }
@@ -194,6 +193,19 @@ input:focus, select:focus { border-color: #1e3a8a; }
     let cargoAtivoId = null;
 
     const SVG_USER = `<svg class="user-svg-icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
+
+    function formatarUrlImagem(url) {
+        if (!url) return '';
+        url = url.trim();
+        // Converte automaticamente links de visualização do Google Drive para imagem direta
+        if (url.includes('drive.google.com')) {
+            const match = url.match(/\/d\/([^\/\?]+)/) || url.match(/id=([^\&]+)/);
+            if (match && match[1]) {
+                return `https://lh3.googleusercontent.com/d/${match[1]}`;
+            }
+        }
+        return url;
+    }
 
     function inicializar() {
         const salvas = localStorage.getItem('listaEleicoes');
@@ -531,7 +543,8 @@ input:focus, select:focus { border-color: #1e3a8a; }
         cargo.candidatos.forEach((cand, index) => {
             const box = document.createElement('div');
             box.className = 'cand-card-admin';
-            const temFoto = cand.foto && typeof cand.foto === 'string' && cand.foto.trim().length > 0;
+            const fotoTratada = formatarUrlImagem(cand.foto);
+            const temFoto = fotoTratada.length > 0;
 
             box.innerHTML = `
                 <div class="cand-header-admin">
@@ -541,7 +554,7 @@ input:focus, select:focus { border-color: #1e3a8a; }
                 <div class="photo-center">
                     <div class="preview-img-admin">
                         ${temFoto 
-                            ? `<img id="preview-img-${index}" src="${cand.foto.trim()}" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; document.getElementById('fallback-icon-${index}').style.display='flex';">
+                            ? `<img id="preview-img-${index}" src="${fotoTratada}" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; document.getElementById('fallback-icon-${index}').style.display='flex';">
                                <div id="fallback-icon-${index}" style="display:none; width:100%; height:100%; align-items:center; justify-content:center;">${SVG_USER}</div>`
                             : `<div id="fallback-icon-${index}" style="display:flex; width:100%; height:100%; align-items:center; justify-content:center;">${SVG_USER}</div>`}
                     </div>
@@ -555,7 +568,7 @@ input:focus, select:focus { border-color: #1e3a8a; }
                 </div>
                 <div>
                     <label>Foto (Link/URL da Imagem):</label>
-                    <input type="text" placeholder="Cole a URL da foto" value="${temFoto ? cand.foto : ''}" onchange="atualizarFotoUrl(event, ${index})">
+                    <input type="text" placeholder="Cole a URL ou link da foto" value="${temFoto ? cand.foto : ''}" oninput="atualizarFotoUrl(event, ${index})">
                 </div>
                 <div>
                     <label>Foto (Arquivo do Celular/PC):</label>
@@ -612,6 +625,7 @@ input:focus, select:focus { border-color: #1e3a8a; }
         if (eleicao && eleicao.id === eleicaoAtivaId) transmitirParaPublico(eleicao);
     }
 
+    // COMPRESSOR AUTOMÁTICO DE FOTOS DO DISPOSITIVO
     function carregarFotoFile(event, index) {
         const files = event.target.files;
         if (!files || files.length === 0) return;
@@ -624,32 +638,28 @@ input:focus, select:focus { border-color: #1e3a8a; }
                 canvas.width = 180; 
                 canvas.height = 180;
                 ctx.drawImage(img, 0, 0, 180, 180);
-                const base64 = canvas.toDataURL('image/jpeg', 0.7);
+                // Gera um JPEG super leve de ~15KB para não travar o banco de dados
+                const base64Leve = canvas.toDataURL('image/jpeg', 0.65);
                 const cargo = getCargoAtual();
                 if (cargo && cargo.candidatos && cargo.candidatos[index]) {
-                    cargo.candidatos[index].foto = base64;
+                    cargo.candidatos[index].foto = base64Leve;
                 }
                 sincronizarCamposEEnviar();
                 renderizarFormularioCandidatos();
             };
             img.onerror = function() {
-                const cargo = getCargoAtual();
-                if (cargo && cargo.candidatos && cargo.candidatos[index]) {
-                    cargo.candidatos[index].foto = e.target.result;
-                }
-                sincronizarCamposEEnviar();
-                renderizarFormularioCandidatos();
+                alert('Não foi possível ler o arquivo de imagem selecionado.');
             };
             img.src = e.target.result;
         };
-        reader.readAsDataURL(files);
+        reader.readAsDataURL(files[0]);
     }
 
     function atualizarFotoUrl(event, index) {
-        const url = event.target.value.trim();
+        const urlOriginal = event.target.value;
         const cargo = getCargoAtual();
         if (cargo && cargo.candidatos && cargo.candidatos[index]) {
-            cargo.candidatos[index].foto = url;
+            cargo.candidatos[index].foto = formatarUrlImagem(urlOriginal);
         }
         sincronizarCamposEEnviar();
         renderizarFormularioCandidatos();
