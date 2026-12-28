@@ -11,60 +11,66 @@
 
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-body { background-color: #f1f5f9; color: #0f172a; padding: 24px 16px; }
+body { background-color: #f8fafc; color: #0f172a; padding: 24px 16px; }
 .admin-card { max-width: 1040px; margin: 0 auto; background: #ffffff; padding: 34px; border-radius: 20px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); border: 1px solid #cbd5e1; }
 .header-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 2px dashed #cbd5e1; padding-bottom: 18px; flex-wrap: wrap; gap: 12px; }
 h1 { font-size: 28px; color: #0f172a; font-weight: 800; }
 .btn-main-add { background-color: #16a34a; color: white; padding: 12px 22px; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 15px; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25); }
 .btn-back { background-color: #475569; color: white; padding: 10px 18px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; }
 .eleicao-list-item { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 20px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
-.eleicao-info h3 { font-size: 20px; color: #081d38; font-weight: 800; }
+.eleicao-info h3 { font-size: 20px; color: #0f172a; font-weight: 800; }
 .eleicao-info p { font-size: 14px; color: #64748b; margin-top: 6px; font-weight: 600; }
 .eleicao-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn-action { padding: 10px 16px; border-radius: 10px; border: none; font-weight: 800; font-size: 14px; cursor: pointer; }
-.btn-live { background-color: #ea580c; color: white; }
-.btn-edit { background-color: #d97706; color: white; }
+.btn-live { background-color: #d97706; color: white; }
+.btn-edit { background-color: #1e3a8a; color: white; }
 .btn-delete { background-color: #dc2626; color: white; }
-.badge-live-active { background-color: #ffedd5; color: #c2410c; border: 1px solid #fdba74; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; text-transform: uppercase; display: inline-block; }
+.badge-live-active { background-color: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; text-transform: uppercase; display: inline-block; }
 
-.badge-turno-info { text-align: center; font-weight: 800; color: #9a3412; background: #fff7ed; padding: 14px; border-radius: 12px; margin-bottom: 16px; font-size: 15px; border: 2px solid #ffedd5; }
-.cargos-bar-admin { background: #e2e8f0; padding: 8px; border-radius: 14px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.badge-turno-info { text-align: center; font-weight: 800; color: #1e3a8a; background: #eff6ff; padding: 14px; border-radius: 12px; margin-bottom: 16px; font-size: 15px; border: 2px solid #dbeafe; }
+.cargos-bar-admin { background: #f1f5f9; padding: 8px; border-radius: 14px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 .cargos-tabs-admin { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
 .btn-cargo-tab { padding: 12px 20px; border: none; border-radius: 10px; font-weight: 800; font-size: 15px; background: transparent; color: #475569; cursor: pointer; text-align: center; }
-.btn-cargo-tab.active { background: #ffffff; color: #ea580c; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
-.btn-add-cargo { background: #ea580c; color: white; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.btn-cargo-tab.active { background: #ffffff; color: #1e3a8a; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+.btn-add-cargo { background: #d97706; color: white; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
 .btn-delete-cargo { background: #ef4444; color: white; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
 .global-box { background: #f8fafc; padding: 22px; border-radius: 16px; border: 2px solid #e2e8f0; margin-bottom: 24px; }
-.global-box h3 { font-size: 18px; color: #081d38; font-weight: 800; margin-bottom: 12px; }
+.global-box h3 { font-size: 18px; color: #0f172a; font-weight: 800; margin-bottom: 12px; }
 label { display: block; margin-top: 8px; margin-bottom: 6px; font-size: 13px; color: #334155; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
 input[type="text"], input[type="number"], select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 2px solid #cbd5e1; font-size: 14px; font-weight: 600; outline: none; background: #ffffff; }
-input:focus, select:focus { border-color: #ea580c; }
+input:focus, select:focus { border-color: #1e3a8a; }
 .control-btns { display: flex; gap: 12px; margin-bottom: 20px; }
 .btn-open { background-color: #16a34a; color: white; flex: 1; padding: 14px; font-size: 15px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; }
 .btn-close { background-color: #dc2626; color: white; flex: 1; padding: 14px; font-size: 15px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; }
-.btn-turno { background-color: #7c3aed; color: white; width: 100%; padding: 14px; font-size: 15px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; margin-bottom: 20px; }
-.btn-add-cand { background-color: #ea580c; color: white; padding: 14px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; width: 100%; margin-bottom: 20px; font-size: 15px; }
+.btn-turno { background-color: #1e3a8a; color: white; width: 100%; padding: 14px; font-size: 15px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; margin-bottom: 20px; }
+.btn-add-cand { background-color: #d97706; color: white; padding: 14px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; width: 100%; margin-bottom: 20px; font-size: 15px; }
 .candidatos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin-bottom: 24px; }
 .cand-card-admin { background: #ffffff; padding: 24px; border-radius: 18px; border: 2px solid #cbd5e1; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); position: relative; }
 .cand-header-admin { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
-.cand-header-admin h3 { font-size: 18px; color: #081d38; font-weight: 800; }
+.cand-header-admin h3 { font-size: 18px; color: #0f172a; font-weight: 800; }
 .photo-center { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 6px 0; }
-.preview-img-admin { width: 86px; height: 86px; border-radius: 50%; object-fit: cover; border: 4px solid #ea580c; background-color: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 34px; overflow: hidden; }
+.preview-img-admin { width: 86px; height: 86px; border-radius: 50%; object-fit: cover; border: 4px solid #1e3a8a; background-color: #e2e8f0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .photo-status-badge { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 12px; display: inline-block; }
 .photo-ok { color: #16a34a; background: #dcfce7; border: 1px solid #86efac; }
 .photo-empty { color: #64748b; background: #f1f5f9; border: 1px solid #cbd5e1; }
 
-.increment-box-large { background-color: #fff7ed; padding: 14px; border-radius: 12px; border: 2px solid #ffedd5; margin-top: 6px; }
-.input-add-votos { border: 2px solid #ea580c !important; text-align: center; color: #9a3412 !important; background: #ffffff !important; border-radius: 10px !important; }
-.btn-save-master { background-color: #16a34a; color: white; width: 100%; padding: 18px; font-size: 18px; font-weight: 800; border-radius: 14px; border: none; cursor: pointer; margin-top: 10px; box-shadow: 0 6px 16px rgba(22, 163, 74, 0.3); }
+/* D DEDICAÇÃO DE ESTILO AOS CAMPOS DE VOTOS (MAIORES E PRETO NEGRITO) */
+.increment-box-large { background-color: #fef3c7; padding: 16px; border-radius: 14px; border: 2px solid #fde68a; margin-top: 6px; }
+.increment-box-large label { color: #92400e; font-size: 14px; font-weight: 800; margin-bottom: 8px; }
+.input-add-votos { border: 3px solid #d97706 !important; text-align: center; color: #000000 !important; font-weight: 900 !important; font-size: 22px !important; background: #ffffff !important; border-radius: 12px !important; padding: 12px !important; height: 56px; }
+.input-votos-total { color: #000000 !important; font-weight: 900 !important; font-size: 18px !important; border: 2px solid #0f172a !important; }
+
+.btn-save-master { background-color: #16a34a; color: white; width: 100%; padding: 20px; font-size: 20px; font-weight: 900; border-radius: 14px; border: none; cursor: pointer; margin-top: 10px; box-shadow: 0 6px 16px rgba(22, 163, 74, 0.3); letter-spacing: 0.5px; }
 .btn-print { background-color: #475569; color: white; width: 100%; margin-top: 12px; font-size: 16px; padding: 14px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; }
-.btn-ata { background-color: #081d38; color: #fbbf24; width: 100%; margin-top: 12px; font-size: 16px; padding: 16px; border: 2px solid #f59e0b; border-radius: 10px; cursor: pointer; font-weight: 800; }
+.btn-ata { background-color: #0f172a; color: #f59e0b; width: 100%; margin-top: 12px; font-size: 16px; padding: 16px; border: 2px solid #d97706; border-radius: 10px; cursor: pointer; font-weight: 800; }
 .btn-remove { background-color: #dc2626; color: white; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
 .chart-box-admin { background: #f8fafc; padding: 22px; border-radius: 16px; border: 2px solid #e2e8f0; margin-top: 24px; }
 .chart-box-admin h3 { font-size: 16px; color: #0f172a; margin-bottom: 14px; text-align: center; font-weight: 800; text-transform: uppercase; }
 .chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 12px; }
 .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #334155; }
 .legend-color { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
+.user-svg-icon { width: 40px; height: 40px; fill: #94a3b8; }
 
 #ataImpressaoContainer { display: none; }
 @media print {
@@ -79,10 +85,10 @@ input:focus, select:focus { border-color: #ea580c; }
 <div class="admin-card">
     <div id="viewLista">
         <div class="header-title">
-            <h1>📁 Gerenciador de Eleições</h1>
+            <h1>Gerenciador de Eleições</h1>
             <div style="display: flex; gap: 8px;">
-                <button class="btn-main-add" onclick="criarNovaEleicao()">➕ Criar Nova Eleição</button>
-                <button class="btn-delete" style="padding: 12px 18px; border-radius: 12px; font-size: 14px;" onclick="resetarBancoDeDados()">⚠️ Resetar Dados</button>
+                <button class="btn-main-add" onclick="criarNovaEleicao()">Criar Nova Eleição</button>
+                <button class="btn-delete" style="padding: 12px 18px; border-radius: 12px; font-size: 14px;" onclick="resetarBancoDeDados()">Resetar Dados</button>
             </div>
         </div>
         <div id="listaEleicoesContainer"></div>
@@ -90,7 +96,7 @@ input:focus, select:focus { border-color: #ea580c; }
 
     <div id="viewDetalhes" style="display: none;">
         <div class="header-title">
-            <button class="btn-back" onclick="voltarParaLista()">← Voltar para Lista</button>
+            <button class="btn-back" onclick="voltarParaLista()">Voltar para Lista</button>
             <h1 id="detalhesTitulo">Editar Eleição</h1>
         </div>
 
@@ -104,17 +110,17 @@ input:focus, select:focus { border-color: #ea580c; }
         <div class="cargos-bar-admin">
             <div class="cargos-tabs-admin" id="cargosTabsAdmin"></div>
             <div style="display: flex; gap: 8px;">
-                <button class="btn-add-cargo" onclick="adicionarNovoCargo()">➕ Novo Cargo</button>
-                <button class="btn-delete-cargo" onclick="excluirCargoAtual()">🗑️ Excluir Cargo</button>
+                <button class="btn-add-cargo" onclick="adicionarNovoCargo()">Novo Cargo</button>
+                <button class="btn-delete-cargo" onclick="excluirCargoAtual()">Excluir Cargo</button>
             </div>
         </div>
 
-        <button type="button" id="btnAvancarTurno" class="btn-turno" onclick="alternarTurnoCargoAtual()">🔄 Iniciar / Gerenciar 2º Turno (Deste Cargo)</button>
+        <button type="button" id="btnAvancarTurno" class="btn-turno" onclick="alternarTurnoCargoAtual()">Iniciar / Gerenciar 2º Turno (Deste Cargo)</button>
         <button type="button" class="btn-add-cand" onclick="adicionarCandidatoCargoAtual()">+ Adicionar Candidato para este Cargo</button>
 
         <form id="adminForm" onsubmit="event.preventDefault();">
             <div class="global-box">
-                <h3>Configurações do Cargo: <span id="nomeCargoDisplay" style="color: #ea580c;"></span></h3>
+                <h3>Configurações do Cargo: <span id="nomeCargoDisplay" style="color: #1e3a8a;"></span></h3>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 12px;">
                     <div>
                         <label>Modalidade de Vagas:</label>
@@ -142,7 +148,7 @@ input:focus, select:focus { border-color: #ea580c; }
                 </div>
             </div>
 
-            <h3 style="font-size: 18px; color: #081d38; font-weight: 800; margin-bottom: 14px;">Candidatos do Cargo</h3>
+            <h3 style="font-size: 18px; color: #0f172a; font-weight: 800; margin-bottom: 14px;">Candidatos do Cargo</h3>
             <div id="listaCandidatos" class="candidatos-grid"></div>
 
             <div class="chart-box-admin">
@@ -151,9 +157,9 @@ input:focus, select:focus { border-color: #ea580c; }
                 <div id="chartLegendContainer" class="chart-legend"></div>
             </div>
 
-            <button type="button" class="btn-save-master" onclick="salvarEMultipulicarVotos(true)">⚡ ATUALIZAR APURAÇÃO (LANÇAR VOTOS)</button>
-            <button type="button" class="btn-print" onclick="window.print()">📄 Imprimir Boletim Simples</button>
-            <button type="button" class="btn-ata" onclick="imprimirAtaDetalhada()">📜 IMPRIMIR ATA & BOLETIM DETALHADO (AUDITORIA)</button>
+            <button type="button" class="btn-save-master" onclick="salvarEMultipulicarVotos(true)">ATUALIZAR APURAÇÃO (LANÇAR VOTOS)</button>
+            <button type="button" class="btn-print" onclick="window.print()">Imprimir Boletim Simples</button>
+            <button type="button" class="btn-ata" onclick="imprimirAtaDetalhada()">IMPRIMIR ATA & BOLETIM DETALHADO (AUDITORIA)</button>
         </form>
     </div>
 </div>
@@ -186,6 +192,8 @@ input:focus, select:focus { border-color: #ea580c; }
     let eleicaoAtivaId = null;
     let eleicaoEditandoId = null;
     let cargoAtivoId = null;
+
+    const SVG_USER = `<svg class="user-svg-icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
 
     function inicializar() {
         const salvas = localStorage.getItem('listaEleicoes');
@@ -307,13 +315,13 @@ input:focus, select:focus { border-color: #ea580c; }
             item.className = 'eleicao-list-item';
             item.innerHTML = `
                 <div class="eleicao-info">
-                    <h3>${e.tituloEleicao || 'Sem título'} ${isTransmitindo ? '<span class="badge-live-active">🟢 TRANSMITINDO AO VIVO</span>' : ''}</h3>
+                    <h3>${e.tituloEleicao || 'Sem título'} ${isTransmitindo ? '<span class="badge-live-active">TRANSMITINDO AO VIVO</span>' : ''}</h3>
                     <p>Status: <strong>${e.status}</strong> | Cargos Cadastrados: <strong>${totalCargos}</strong></p>
                 </div>
                 <div class="eleicao-actions">
-                    <button class="btn-action btn-live" onclick="definirComoAtiva('${e.id}')">${isTransmitindo ? '✓ Ao Vivo' : '🟢 Transmitir ao Vivo'}</button>
-                    <button class="btn-action btn-edit" onclick="abrirEdicao('${e.id}')">⚙️ Lançar Votos</button>
-                    ${eleicoes.length > 1 ? `<button class="btn-action btn-delete" onclick="excluirEleicao('${e.id}')">🗑️ Excluir</button>` : ''}
+                    <button class="btn-action btn-live" onclick="definirComoAtiva('${e.id}')">${isTransmitindo ? 'Ao Vivo' : 'Transmitir ao Vivo'}</button>
+                    <button class="btn-action btn-edit" onclick="abrirEdicao('${e.id}')">Lançar Votos</button>
+                    ${eleicoes.length > 1 ? `<button class="btn-action btn-delete" onclick="excluirEleicao('${e.id}')">Excluir</button>` : ''}
                 </div>
             `;
             container.appendChild(item);
@@ -534,11 +542,11 @@ input:focus, select:focus { border-color: #ea580c; }
                     <div class="preview-img-admin">
                         ${temFoto 
                             ? `<img id="preview-img-${index}" src="${cand.foto.trim()}" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; document.getElementById('fallback-icon-${index}').style.display='flex';">
-                               <div id="fallback-icon-${index}" style="display:none; width:100%; height:100%; align-items:center; justify-content:center; font-size:34px;">👤</div>`
-                            : `<div id="fallback-icon-${index}" style="display:flex; width:100%; height:100%; align-items:center; justify-content:center; font-size:34px;">👤</div>`}
+                               <div id="fallback-icon-${index}" style="display:none; width:100%; height:100%; align-items:center; justify-content:center;">${SVG_USER}</div>`
+                            : `<div id="fallback-icon-${index}" style="display:flex; width:100%; height:100%; align-items:center; justify-content:center;">${SVG_USER}</div>`}
                     </div>
                     <span id="photo-status-${index}" class="photo-status-badge ${temFoto ? 'photo-ok' : 'photo-empty'}">
-                        ${temFoto ? '✓ FOTO CARREGADA' : '👤 SEM FOTO'}
+                        ${temFoto ? 'FOTO CARREGADA' : 'SEM FOTO'}
                     </span>
                 </div>
                 <div>
@@ -555,10 +563,10 @@ input:focus, select:focus { border-color: #ea580c; }
                 </div>
                 <div>
                     <label>Total de Votos Acumulados:</label>
-                    <input type="number" id="votos-cand-${index}" value="${cand.votos}" min="0" onchange="sincronizarCamposEEnviar()">
+                    <input type="number" id="votos-cand-${index}" class="input-votos-total" value="${cand.votos}" min="0" onchange="sincronizarCamposEEnviar()">
                 </div>
                 <div class="increment-box-large">
-                    <label>➕ Adicionar Votos neste Lançamento:</label>
+                    <label>Adicionar Votos neste Lançamento:</label>
                     <input type="number" id="add-votos-${index}" class="input-add-votos" placeholder="+ Qtd de Votos" min="1">
                 </div>
             `;
@@ -634,7 +642,7 @@ input:focus, select:focus { border-color: #ea580c; }
             };
             img.src = e.target.result;
         };
-        reader.readAsDataURL(files[0]);
+        reader.readAsDataURL(files);
     }
 
     function atualizarFotoUrl(event, index) {
@@ -781,7 +789,7 @@ input:focus, select:focus { border-color: #ea580c; }
         const nomesCandidatos = (candidatosAtuais || []).map(c => c.nome);
         if (nomesCandidatos.length === 0) return;
 
-        const cores = ['#ea580c', '#dc2626', '#16a34a', '#d97706', '#9333ea', '#081d38', '#ec4899', '#00b4d8'];
+        const cores = ['#1e3a8a', '#d97706', '#16a34a', '#dc2626', '#9333ea', '#081d38', '#ec4899', '#00b4d8'];
 
         if (legendContainer) {
             nomesCandidatos.forEach((nome, idx) => {
@@ -862,7 +870,7 @@ input:focus, select:focus { border-color: #ea580c; }
         let html = `
             <div class="ata-documento" style="padding: 24px; font-family: sans-serif; color: #000;">
                 <div class="ata-header" style="text-align: center; margin-bottom: 20px;">
-                    <h2>🗳️ ATA OFICIAL DE APURAÇÃO E BOLETIM DE URNA DETALHADO</h2>
+                    <h2>ATA OFICIAL DE APURAÇÃO E BOLETIM DE URNA DETALHADO</h2>
                     <p><strong>Eleição:</strong> ${eleicao.tituloEleicao}</p>
                     <p><strong>Data e Horário da Emissão:</strong> ${dataHoraStr}</p>
                     <p><strong>Status Geral:</strong> ${eleicao.status === 'ABERTA' ? 'EM APURAÇÃO' : 'ENCERRADA'}</p>
@@ -882,7 +890,7 @@ input:focus, select:focus { border-color: #ea580c; }
 
             html += `
                 <div class="ata-secao-cargo" style="margin-top: 20px;">
-                    <h3>📌 Cargo #${idxCargo + 1}: ${cargo.nome}</h3>
+                    <h3>Cargo #${idxCargo + 1}: ${cargo.nome}</h3>
                     <p><strong>Modalidade:</strong> ${numVagas > 1 ? `Múltiplas Vagas (${numVagas} Eleitos)` : `Vaga Única (${cargo.turno}º Turno)`}</p>
                     <p>Eleitores Aptos: ${totalEleitores} | Válidos: ${totalValidos} | Brancos: ${brancos} | Nulos: ${nulos} | Abstenção: ${abstencao}</p>
                     <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
