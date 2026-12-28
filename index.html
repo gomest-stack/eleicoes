@@ -9,75 +9,77 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-        body { background-color: #fff7ed; color: #0f172a; min-height: 100vh; padding: 24px 16px; }
+        body { background-color: #f8fafc; color: #0f172a; min-height: 100vh; padding: 24px 16px; }
 
         .container { max-width: 960px; margin: 0 auto; }
 
-        /* CABEÇALHO COM TEMA LARANJA */
-        header { background: linear-gradient(135deg, #c2410c 0%, #ea580c 100%); color: #ffffff; padding: 26px 30px; border-radius: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; box-shadow: 0 10px 25px rgba(234, 88, 12, 0.25); margin-bottom: 22px; border-bottom: 4px solid #9a3412; }
+        /* CABEÇALHO AZUL MARINHO ESTILO TSE */
+        header { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #ffffff; padding: 26px 30px; border-radius: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25); margin-bottom: 22px; border-bottom: 4px solid #d97706; }
         .header-brand h1 { font-size: 25px; font-weight: 800; color: #ffffff; letter-spacing: -0.5px; }
-        .header-brand p { font-size: 13px; color: #ffedd5; margin-top: 5px; font-weight: 600; }
+        .header-brand p { font-size: 13px; color: #cbd5e1; margin-top: 5px; font-weight: 600; }
         .sync-badge { background: #16a34a; color: white; padding: 8px 18px; border-radius: 30px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; animation: pulse 2s infinite; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3); }
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
 
-        /* MANCHETE NARRATIVA PÚBLICA (100% TEXTO BRANCO E SEM ÍCONES) */
-        .narrativa-banner-publico { background: linear-gradient(135deg, #ea580c 0%, #9a3412 100%); color: #ffffff; padding: 20px 24px; border-radius: 16px; margin-bottom: 20px; font-size: 16px; line-height: 1.5; box-shadow: 0 6px 16px rgba(234, 88, 12, 0.2); border: 1px solid #fdba74; }
+        /* BANNER NARRATIVO LIMPO (TEXTO BRANCO E SEM ÍCONES) */
+        .narrativa-banner-publico { background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%); color: #ffffff; padding: 20px 24px; border-radius: 16px; margin-bottom: 20px; font-size: 16px; line-height: 1.5; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.15); border: 1px solid #d97706; }
         .narrativa-banner-publico strong { color: #ffffff !important; font-weight: 800; }
 
-        .info-bar { display: flex; justify-content: space-between; align-items: center; background: #ffffff; padding: 18px 24px; border-radius: 16px; border: 1px solid #ffedd5; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+        .info-bar { display: flex; justify-content: space-between; align-items: center; background: #ffffff; padding: 18px 24px; border-radius: 16px; border: 1px solid #e2e8f0; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
         .status-badge { padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 800; text-transform: uppercase; }
         .status-ABERTA { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
         .status-FECHADA { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
         .cargos-tabs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; }
-        .btn-cargo { padding: 12px 22px; border-radius: 12px; border: 2px solid #fed7aa; background: #ffffff; font-weight: 800; font-size: 15px; color: #9a3412; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
-        .btn-cargo.active { background: #ea580c; color: white; border-color: #ea580c; box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25); }
+        .btn-cargo { padding: 12px 22px; border-radius: 12px; border: 2px solid #cbd5e1; background: #ffffff; font-weight: 800; font-size: 15px; color: #1e3a8a; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+        .btn-cargo.active { background: #1e3a8a; color: white; border-color: #1e3a8a; box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25); }
 
-        /* SELETOR DE TURNOS SIMPLIFICADO */
-        .turno-selector-bar { display: flex; gap: 10px; background: #ffedd5; padding: 6px; border-radius: 12px; margin-bottom: 22px; width: fit-content; }
-        .btn-turno-select { padding: 8px 18px; border: none; border-radius: 8px; font-weight: 800; font-size: 14px; color: #9a3412; background: transparent; cursor: pointer; }
-        .btn-turno-select.active { background: #ffffff; color: #ea580c; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        /* SELETOR DE TURNOS MINIMALISTA */
+        .turno-selector-bar { display: flex; gap: 10px; background: #f1f5f9; padding: 6px; border-radius: 12px; margin-bottom: 22px; width: fit-content; }
+        .btn-turno-select { padding: 8px 18px; border: none; border-radius: 8px; font-weight: 800; font-size: 14px; color: #475569; background: transparent; cursor: pointer; }
+        .btn-turno-select.active { background: #ffffff; color: #1e3a8a; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
 
-        /* FILA VERTICAL EM RANKING */
+        /* CARD DE CANDIDATOS EM RANKING VERTICAL */
         .list-candidates-vertical { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
-        .cand-row-card { background: #ffffff; border: 2px solid #ffedd5; border-radius: 18px; padding: 22px 26px; display: flex; align-items: center; gap: 20px; transition: all 0.2s; box-shadow: 0 4px 14px rgba(0,0,0,0.03); position: relative; flex-wrap: wrap; }
+        .cand-row-card { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 18px; padding: 22px 26px; display: flex; align-items: center; gap: 20px; transition: all 0.2s; box-shadow: 0 4px 14px rgba(0,0,0,0.03); position: relative; flex-wrap: wrap; }
         .cand-row-card.eleito { border: 3px solid #16a34a; background: #f0fdf4; }
         .cand-row-card.classificado { border: 3px solid #d97706; background: #fffbeb; }
 
-        .rank-number { font-size: 22px; font-weight: 900; color: #9a3412; min-width: 32px; text-align: center; }
-        .photo-img-row { width: 78px; height: 78px; border-radius: 50%; object-fit: cover; border: 3px solid #ea580c; background: #ffedd5; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 36px; overflow: hidden; }
+        .rank-number { font-size: 22px; font-weight: 900; color: #1e3a8a; min-width: 32px; text-align: center; }
+        .photo-img-row { width: 78px; height: 78px; border-radius: 50%; object-fit: cover; border: 3px solid #1e3a8a; background: #f1f5f9; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
         .cand-row-card.eleito .photo-img-row { border-color: #16a34a; }
 
         .cand-info-main { flex: 1; min-width: 220px; }
-        .cand-nome-row { font-size: 21px; font-weight: 800; color: #431407; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+        .cand-nome-row { font-size: 21px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
         
         .badge-eleito-inline { background: #16a34a; color: white; font-weight: 800; font-size: 11px; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; animation: pulse 2s infinite; letter-spacing: 0.5px; }
         .badge-classificado-inline { background: #d97706; color: white; font-weight: 800; font-size: 11px; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
         .badge-nao-eleito-inline { background: #fee2e2; color: #991b1b; font-weight: 800; font-size: 11px; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; border: 1px solid #fca5a5; letter-spacing: 0.5px; }
 
-        /* PORCENTAGEM GIGANTE EM LARANJA */
+        /* DESTAQUE DE PORCENTAGEM EM DOURADO / VERDE */
         .cand-votes-box { text-align: right; min-width: 140px; }
-        .cand-pct-destaque { font-size: 32px; font-weight: 900; color: #ea580c; line-height: 1; letter-spacing: -1px; }
+        .cand-pct-destaque { font-size: 32px; font-weight: 900; color: #d97706; line-height: 1; letter-spacing: -1px; }
         .cand-row-card.eleito .cand-pct-destaque { color: #15803d; }
-        .cand-votos-subtext { font-size: 14px; color: #7c2d12; font-weight: 700; margin-top: 4px; }
+        .cand-votos-subtext { font-size: 14px; color: #475569; font-weight: 700; margin-top: 4px; }
 
-        .progress-bar-bg { background: #ffedd5; border-radius: 10px; height: 12px; width: 100%; overflow: hidden; margin-top: 10px; }
-        .progress-bar-fill { background: #ea580c; height: 100%; width: 0%; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .progress-bar-bg { background: #f1f5f9; border-radius: 10px; height: 12px; width: 100%; overflow: hidden; margin-top: 10px; }
+        .progress-bar-fill { background: #d97706; height: 100%; width: 0%; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
         .progress-bar-fill.eleito { background: #16a34a; }
         .progress-bar-fill.classificado { background: #d97706; }
 
         /* QUADRO ESTATÍSTICO COMPLETO */
-        .summary-box-complete { background: #ffffff; border: 2px solid #ffedd5; border-radius: 18px; padding: 22px; margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 14px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.03); }
-        .summary-item label { font-size: 11px; font-weight: 800; color: #9a3412; text-transform: uppercase; display: block; margin-bottom: 4px; }
-        .summary-item span { font-size: 19px; font-weight: 900; color: #431407; }
-        .summary-item.highlight label { color: #ea580c; }
-        .summary-item.highlight span { color: #ea580c; font-size: 21px; }
+        .summary-box-complete { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 18px; padding: 22px; margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 14px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.03); }
+        .summary-item label { font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; display: block; margin-bottom: 4px; }
+        .summary-item span { font-size: 19px; font-weight: 900; color: #0f172a; }
+        .summary-item.highlight label { color: #d97706; }
+        .summary-item.highlight span { color: #d97706; font-size: 21px; }
 
-        .chart-public-box { background: #ffffff; border: 2px solid #ffedd5; border-radius: 18px; padding: 22px; margin-top: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.03); }
-        .chart-public-box h3 { font-size: 15px; color: #431407; margin-bottom: 14px; text-align: center; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+        .chart-public-box { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 18px; padding: 22px; margin-top: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.03); }
+        .chart-public-box h3 { font-size: 15px; color: #0f172a; margin-bottom: 14px; text-align: center; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
         .chart-legend-public { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 12px; }
-        .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #431407; }
+        .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #0f172a; }
         .legend-color { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
+        .user-svg-icon { width: 40px; height: 40px; fill: #94a3b8; }
     </style>
 </head>
 <body>
@@ -91,17 +93,17 @@
             <div class="sync-badge" id="statusConexao">TRANSMISSÃO AO VIVO</div>
         </header>
 
-        <!-- MANCHETE NARRATIVA (APENAS AQUI NO PAINEL DE APURAÇÃO, SEM ÍCONES E TEXTO 100% BRANCO) -->
+        <!-- BANNER NARRATIVO LIMPO (SEM ÍCONES E TEXTO 100% BRANCO) -->
         <div id="narrativaBannerPublico" class="narrativa-banner-publico">Carregando resumo narrativo da apuração...</div>
 
         <div class="info-bar">
             <div>
-                <span style="font-size: 12px; font-weight: 800; color: #9a3412; text-transform: uppercase;">Status da Urna:</span>
+                <span style="font-size: 12px; font-weight: 800; color: #475569; text-transform: uppercase;">Status da Urna:</span>
                 <span id="statusVotacaoDisplay" class="status-badge status-ABERTA" style="margin-left: 8px;">EM APURAÇÃO</span>
             </div>
             <div>
-                <span style="font-size: 12px; font-weight: 800; color: #9a3412; text-transform: uppercase;">Cargo Selecionado:</span>
-                <strong id="faseTurnoDisplay" style="color: #ea580c; margin-left: 6px; font-size: 15px;">1º TURNO</strong>
+                <span style="font-size: 12px; font-weight: 800; color: #475569; text-transform: uppercase;">Cargo Selecionado:</span>
+                <strong id="faseTurnoDisplay" style="color: #1e3a8a; margin-left: 6px; font-size: 15px;">1º TURNO</strong>
             </div>
         </div>
 
@@ -170,7 +172,8 @@
 
         let eleicaoDados = null;
         let cargoIndexAtivo = 0;
-        let turnoExibicaoVisual = null; // '1' ou '2'
+        let turnoExibicaoVisual = null;
+        const SVG_USER = `<svg class="user-svg-icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
 
         function carregarDadosIniciais() {
             const local = localStorage.getItem('dadosApuracao');
@@ -212,7 +215,7 @@
             }
         });
 
-        // NARRATIVA SEM ÍCONES E COM TEXTO 100% BRANCO
+        // GERADOR DE MANCHETE NARRATIVA RIGOROSO (REGRAS OFICIAIS DE APURAÇÃO)
         function gerarNarrativaResumo(cargo, statusEleicao) {
             if (!cargo || !cargo.candidatos || cargo.candidatos.length === 0) {
                 return "Nenhum candidato cadastrado para este cargo.";
@@ -227,7 +230,10 @@
             const totalValidos = ordenados.reduce((acc, c) => acc + (c.votos || 0), 0);
             const totalComputados = totalValidos + brancos + nulos;
             const votosRestantes = Math.max(0, totalEleitores - totalComputados);
-            const maxValidosPossiveis = totalEleitores - brancos - nulos;
+            
+            // Total máximo de votos válidos possíveis da eleição
+            const maxValidosPossiveis = Math.max(totalValidos, totalEleitores - brancos - nulos);
+            const maioriaAbsolutaNecessaria = Math.floor(maxValidosPossiveis / 2) + 1;
 
             if (totalValidos === 0) {
                 return "<strong>Aguardando Apuração:</strong> Nenhum voto computado até o momento.";
@@ -240,40 +246,50 @@
             const pct2 = (segundo.votos / totalValidos * 100).toFixed(2).replace('.', ',') + '%';
             const difVotos = (primeiro.votos - segundo.votos);
 
-            const maioriaAbsolutaNecessaria = Math.floor(maxValidosPossiveis / 2) + 1;
-            const faltaParaMaioria = Math.max(0, maioriaAbsolutaNecessaria - primeiro.votos);
-
             if (numVagas === 1) {
                 if (statusEleicao === 'ABERTA') {
-                    const temMaioriaAbsoluta = maxValidosPossiveis > 0 && primeiro.votos > (maxValidosPossiveis / 2);
-                    const inalcansavel = primeiro.votos > (segundo.votos + votosRestantes);
-
-                    if (primeiro.votos > 0 && (temMaioriaAbsoluta || inalcansavel)) {
-                        return `<strong>MATEMATICAMENTE ELEITO!</strong> <strong>${primeiro.nome}</strong> lidera com <strong>${primeiro.votos.toLocaleString('pt-BR')} votos (${pct1})</strong> e não pode mais ser ultrapassado (vantagem de ${difVotos.toLocaleString('pt-BR')} votos com apenas ${votosRestantes.toLocaleString('pt-BR')} votos a apurar).`;
-                    } else {
-                        return `<strong>EM APURAÇÃO:</strong> <strong>${primeiro.nome}</strong> está à frente com <strong>${primeiro.votos.toLocaleString('pt-BR')} votos (${pct1})</strong>, abrindo uma vantagem de <strong>${difVotos.toLocaleString('pt-BR')} votos</strong> sobre <strong>${segundo.nome}</strong> (${segundo.votos.toLocaleString('pt-BR')} votos - ${pct2}). ${faltaParaMaioria > 0 ? `Faltam <strong>${faltaParaMaioria.toLocaleString('pt-BR')} votos</strong> para atingir a maioria absoluta.` : 'Já atingiu a maioria dos votos válidos.'}`;
-                    }
-                } else {
-                    if (cargo.turno === '2') {
-                        return `<strong>VOTAÇÃO ENCERRADA (2º TURNO)!</strong> Vencedor definido: <strong>${primeiro.nome}</strong> com <strong>${primeiro.votos.toLocaleString('pt-BR')} votos (${pct1})</strong> e uma diferença de <strong>${difVotos.toLocaleString('pt-BR')} votos</strong> para <strong>${segundo.nome}</strong> (${segundo.votos.toLocaleString('pt-BR')} votos).`;
-                    } else {
-                        const tem50MaisUm = totalValidos > 0 && primeiro.votos > (totalValidos / 2);
-                        if (tem50MaisUm) {
-                            return `<strong>VOTAÇÃO ENCERRADA!</strong> Vencedor em 1º Turno: <strong>${primeiro.nome}</strong> com <strong>${primeiro.votos.toLocaleString('pt-BR')} votos (${pct1})</strong> (maioria absoluta atingida) e uma diferença de <strong>${difVotos.toLocaleString('pt-BR')} votos</strong> para o 2º colocado.`;
+                    // 1. Já alcançou matematicamente a maioria absoluta (50%+1 dos votos válidos totais possíveis)
+                    if (primeiro.votos >= maioriaAbsolutaNecessaria) {
+                        return `<strong>MATEMATICAMENTE ELEITO!</strong> <strong>${primeiro.nome}</strong> atinge <strong>${primeiro.votos.toLocaleString('pt-BR')} votos (${pct1} dos válidos apurados)</strong> e já garantiu a maioria absoluta da eleição (${maioriaAbsolutaNecessaria.toLocaleString('pt-BR')} votos necessários).`;
+                    } 
+                    // 2. Se for disputado em 2º turno
+                    else if (cargo.turno === '2') {
+                        if (primeiro.votos > (segundo.votos + votosRestantes)) {
+                            return `<strong>MATEMATICAMENTE ELEITO NO 2º TURNO!</strong> <strong>${primeiro.nome}</strong> lidera com <strong>${primeiro.votos.toLocaleString('pt-BR')} votos (${pct1})</strong> e não pode mais ser alcançado por <strong>${segundo.nome}</strong> (diferença de ${difVotos.toLocaleString('pt-BR')} votos com ${votosRestantes.toLocaleString('pt-BR')} a apurar).`;
                         } else {
-                            return `<strong>VOTAÇÃO ENCERRADA (1º TURNO)!</strong> Nenhum candidato atingiu 50%+1 dos votos válidos. <strong>2º Turno confirmado</strong> entre <strong>${primeiro.nome}</strong> (${primeiro.votos.toLocaleString('pt-BR')} votos - ${pct1}) e <strong>${segundo.nome}</strong> (${segundo.votos.toLocaleString('pt-BR')} votos - ${pct2}). Diferença de <strong>${difVotos.toLocaleString('pt-BR')} votos</strong>.`;
+                            return `<strong>APURAÇÃO 2º TURNO:</strong> <strong>${primeiro.nome}</strong> lidera com <strong>${primeiro.votos.toLocaleString('pt-BR')} votos (${pct1})</strong> contra <strong>${segundo.votos.toLocaleString('pt-BR')} votos (${pct2})</strong> de <strong>${segundo.nome}</strong>. Diferença atual: <strong>${difVotos.toLocaleString('pt-BR')} votos</strong> (Faltam ${votosRestantes.toLocaleString('pt-BR')} votos).`;
+                        }
+                    } 
+                    // 3. No 1º Turno: Se nem somando TODOS os votos restantes o 1º colocado atinge a maioria absoluta
+                    else if ((primeiro.votos + votosRestantes) < maioriaAbsolutaNecessaria) {
+                        return `<strong>2º TURNO CONFIRMADO MATEMATICAMENTE!</strong> Nenhum candidato consegue mais atingir 50%+1 dos votos válidos no 1º turno (maioria necessária: ${maioriaAbsolutaNecessaria.toLocaleString('pt-BR')} votos). Liderança atual de <strong>${primeiro.nome}</strong> com <strong>${primeiro.votos.toLocaleString('pt-BR')} votos (${pct1})</strong> seguido por <strong>${segundo.nome}</strong> com <strong>${segundo.votos.toLocaleString('pt-BR')} votos (${pct2})</strong>.`;
+                    }
+                    // 4. Apuração normal em andamento
+                    else {
+                        const faltaParaMaioria = maioriaAbsolutaNecessaria - primeiro.votos;
+                        return `<strong>EM APURAÇÃO (1º TURNO):</strong> <strong>${primeiro.nome}</strong> lidera com <strong>${primeiro.votos.toLocaleString('pt-BR')} votos (${pct1} dos válidos apurados)</strong>. Vantagem de <strong>${difVotos.toLocaleString('pt-BR')} votos</strong> sobre <strong>${segundo.nome}</strong> (${segundo.votos.toLocaleString('pt-BR')} votos - ${pct2}). Faltam <strong>${faltaParaMaioria.toLocaleString('pt-BR')} votos</strong> para a maioria absoluta no 1º turno (Faltam apurar ${votosRestantes.toLocaleString('pt-BR')} votos no total).`;
+                    }
+                } else { // FECHADA
+                    if (cargo.turno === '2') {
+                        return `<strong>VOTAÇÃO ENCERRADA (2º TURNO)!</strong> Eleito: <strong>${primeiro.nome}</strong> com <strong>${primeiro.votos.toLocaleString('pt-BR')} votos (${pct1})</strong> contra <strong>${segundo.votos.toLocaleString('pt-BR')} votos (${pct2})</strong> de <strong>${segundo.nome}</strong>. Diferença final: <strong>${difVotos.toLocaleString('pt-BR')} votos</strong>.`;
+                    } else {
+                        if (primeiro.votos >= maioriaAbsolutaNecessaria) {
+                            return `<strong>VOTAÇÃO ENCERRADA (1º TURNO)!</strong> Vencedor definido em 1º Turno: <strong>${primeiro.nome}</strong> com <strong>${primeiro.votos.toLocaleString('pt-BR')} votos (${pct1})</strong>, superando a maioria absoluta.`;
+                        } else {
+                            return `<strong>VOTAÇÃO ENCERRADA (1º TURNO)!</strong> Nenhum candidato atingiu a maioria absoluta (50%+1 dos votos válidos). <strong>2º Turno confirmado</strong> entre <strong>${primeiro.nome}</strong> (${primeiro.votos.toLocaleString('pt-BR')} votos - ${pct1}) e <strong>${segundo.nome}</strong> (${segundo.votos.toLocaleString('pt-BR')} votos - ${pct2}).`;
                         }
                     }
                 }
-            } else {
+            } else { // Múltiplas Vagas
                 if (statusEleicao === 'ABERTA') {
-                    return `<strong>EM APURAÇÃO (${numVagas} Vagas):</strong> <strong>${primeiro.nome}</strong> lidera com <strong>${primeiro.votos.toLocaleString('pt-BR')} votos</strong>. Faltam apurar <strong>${votosRestantes.toLocaleString('pt-BR')} votos</strong>.`;
+                    return `<strong>EM APURAÇÃO (${numVagas} Vagas):</strong> <strong>${primeiro.nome}</strong> lidera com <strong>${primeiro.votos.toLocaleString('pt-BR')} votos (${pct1})</strong>. Faltam apurar <strong>${votosRestantes.toLocaleString('pt-BR')} votos</strong>.`;
                 } else {
                     return `<strong>VOTAÇÃO ENCERRADA (${numVagas} Vagas):</strong> Apuração finalizada. Os <strong>${Math.min(numVagas, ordenados.length)} candidatos mais votados</strong> foram declarados eleitos.`;
                 }
             }
         }
 
+        // CÁLCULO DE STATUS MATEMÁTICO INDIVIDUAL
         function calcularStatusCompleto(cargo, statusEleicao) {
             if (!cargo || !cargo.candidatos || cargo.candidatos.length === 0) {
                 return { eleitosIds: new Set(), classificadosIds: new Set(), naoEleitosIds: new Set() };
@@ -289,7 +305,9 @@
             const totalValidos = ordenados.reduce((acc, c) => acc + (c.votos || 0), 0);
             const totalComputados = totalValidos + brancos + nulos;
             const votosRestantes = Math.max(0, totalEleitores - totalComputados);
-            const maxValidosPossiveis = totalEleitores - brancos - nulos;
+            
+            const maxValidosPossiveis = Math.max(totalValidos, totalEleitores - brancos - nulos);
+            const maioriaAbsolutaNecessaria = Math.floor(maxValidosPossiveis / 2) + 1;
 
             const eleitosIds = new Set();
             const classificadosIds = new Set();
@@ -301,11 +319,28 @@
                 if (numVagas === 1) {
                     const primeiro = ordenados[0];
                     const segundo = ordenados[1] || { votos: 0 };
-                    const temMaioriaAbsoluta = maxValidosPossiveis > 0 && primeiro.votos > (maxValidosPossiveis / 2);
-                    const inalcansavel = primeiro.votos > (segundo.votos + votosRestantes);
 
-                    if (primeiro.votos > 0 && (temMaioriaAbsoluta || inalcansavel)) {
+                    // Matematicamente Eleito: SOMENTE SE atingiu a maioria absoluta real
+                    if (primeiro.votos >= maioriaAbsolutaNecessaria) {
                         eleitosIds.add(primeiro.id);
+                    }
+                    else if (cargo.turno === '2') {
+                        if (primeiro.votos > (segundo.votos + votosRestantes)) {
+                            eleitosIds.add(primeiro.id);
+                        }
+                    }
+                    else {
+                        // Se no 1º turno o 1º colocado não puder mais ser alcançado na 1ª colocação, mas não atingiu a maioria absoluta
+                        const maximoPrimeiroPossivel = primeiro.votos + votosRestantes;
+                        if (maximoPrimeiroPossivel < maioriaAbsolutaNecessaria) {
+                            if (primeiro.votos > (segundo.votos + votosRestantes)) {
+                                classificadosIds.add(primeiro.id);
+                            }
+                            const terceiro = ordenados[2] || { votos: 0 };
+                            if (segundo.votos > (terceiro.votos + votosRestantes)) {
+                                classificadosIds.add(segundo.id);
+                            }
+                        }
                     }
                 } else {
                     const concorrenteForaVaga = ordenados[numVagas] || { votos: 0 };
@@ -327,8 +362,7 @@
                             if (segundo) naoEleitosIds.add(segundo.id);
                         }
                     } else {
-                        const tem50MaisUm = totalValidos > 0 && primeiro.votos > (totalValidos / 2);
-                        if (tem50MaisUm) {
+                        if (totalValidos > 0 && primeiro.votos >= maioriaAbsolutaNecessaria) {
                             eleitosIds.add(primeiro.id);
                             ordenados.slice(1).forEach(c => naoEleitosIds.add(c.id));
                         } else {
@@ -370,7 +404,6 @@
             const tem1TurnoSalvo = !!cargoLive.dados1Turno;
             const turnoSelectorContainer = document.getElementById('turnoSelectorContainer');
             
-            // BOTÕES SIMPLIFICADOS: APENAS 1º TURNO E 2º TURNO
             if (tem1TurnoSalvo || cargoLive.turno === '2') {
                 if (!turnoExibicaoVisual) turnoExibicaoVisual = cargoLive.turno || '1';
                 turnoSelectorContainer.style.display = 'flex';
@@ -444,8 +477,8 @@
 
                 const temFoto = c.foto && typeof c.foto === 'string' && c.foto.trim().length > 0;
                 const fotoHtml = temFoto 
-                    ? `<img src="${c.foto.trim()}" class="photo-img-row" alt="${c.nome}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-img-row" style="display:none;">👤</div>` 
-                    : `<div class="photo-img-row">👤</div>`;
+                    ? `<img src="${c.foto.trim()}" class="photo-img-row" alt="${c.nome}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-img-row" style="display:none;">${SVG_USER}</div>` 
+                    : `<div class="photo-img-row">${SVG_USER}</div>`;
 
                 container.innerHTML += `
                     <div class="cand-row-card ${isEleito ? 'eleito' : (isClassificado ? 'classificado' : '')}">
@@ -525,7 +558,7 @@
             const nomesCandidatos = (candidatosAtuais || []).map(c => c.nome);
             if (nomesCandidatos.length === 0) return;
 
-            const cores = ['#ea580c', '#dc2626', '#16a34a', '#d97706', '#9333ea', '#081d38', '#ec4899', '#00b4d8'];
+            const cores = ['#1e3a8a', '#d97706', '#16a34a', '#dc2626', '#9333ea', '#081d38', '#ec4899', '#00b4d8'];
 
             if (legendContainer) {
                 nomesCandidatos.forEach((nome, idx) => {
